@@ -7,7 +7,7 @@
 </style></head><body><div class="wrap"><header><div class="tag">DATABASE · SQL · MICROSOFT ACCESS</div><h1>آزمون جامع توابع تجمیعی در Access</h1><p class="muted">۳۰ سؤال چهارگزینه‌ای سطح دشوار؛ پاسخ تشریحی پس از ثبت نهایی نمایش داده می‌شود.</p><div class="pills"><span class="pill">۳۰ سؤال</span><span class="pill">چهارگزینه‌ای</span><span class="pill">بدون زمان‌بندی</span></div></header>
 <section class="entry" id="entry" aria-labelledby="entryTitle">
   <h2 id="entryTitle">تو کی(●'◡'●)؟؟</h2>
-  <p>اسمت رو بنویس تا آزمون برات باز بشه. با شروع آزمون، نامت برای سازنده ذخیره می‌شه.</p>
+  <p>اسمت رو بنویس تا آزمون برات باز بشه. نام، شناسه یکتای همین مرورگر و نمره نهایی ذخیره می‌شن؛ MAC یا IP دریافت نمی‌شه.</p>
   <input class="name-input" id="participantName" type="text" maxlength="80" minlength="1" placeholder="اسم خودت رو اینجا بنویس..." autocomplete="off" required>
   <div class="entry-error" id="entryError" role="alert" aria-live="polite"></div>
   <button class="entry-button" id="beginQuiz" type="button">ثبت اسم و شروع آزمون</button>
@@ -16,6 +16,7 @@
 <div class="muted">برای هر سؤال یک گزینه انتخاب کن. تا پیش از ثبت نهایی می‌توانی پاسخ‌ها را تغییر بدهی. نتیجه فقط در همین صفحه محاسبه می‌شود.</div>
 <div class="sticky"><div class="status"><span>پیشرفت آزمون</span><b id="count">۰ از ۳۰ پاسخ</b></div><div class="track"><div class="bar" id="bar"></div></div></div>
 <main id="quiz">در حال بارگذاری آزمون…</main>
+<div class="entry-error" id="submitError" role="alert" aria-live="polite"></div>
 <div class="actions"><button class="primary" id="submit" disabled>ثبت نهایی و مشاهده نتیجه</button><button class="secondary" id="clear">پاک‌کردن</button></div>
 <section class="result" id="result"><div class="tag">نتیجه آزمون</div><div class="score" id="score"></div><p class="muted" id="percent"></p><p id="remark"></p><button class="secondary" id="retry">شروع دوباره</button></section>
 </div><footer>طراحی آزمون: <b>Arsha.kho</b></footer></div>
@@ -23,42 +24,68 @@
 const DATA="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";
 const SUPABASE_URL='https://cplznfrtmyvotgseoief.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_kPjeE1VpfxIHlkM36ahilQ_jFOiyxKS';
+const QUIZ_FUNCTION_URL=SUPABASE_URL+'/functions/v1/quiz-participant';
 const entry=document.getElementById('entry');
 const quizArea=document.getElementById('quizArea');
 const nameInput=document.getElementById('participantName');
 const beginBtn=document.getElementById('beginQuiz');
 const entryError=document.getElementById('entryError');
-let registering=false;
+const submitError=document.getElementById('submitError');
+const DEVICE_KEY_NAME='arshakho_access_aggregate_browser_id_v1';
+let registering=false,submitting=false,participantId=null,browserId=null;
+
+function getBrowserId(){
+  let id=localStorage.getItem(DEVICE_KEY_NAME);
+  const uuidV4=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  if(!id||!uuidV4.test(id)){
+    if(!crypto||typeof crypto.randomUUID!=='function')throw new Error('Browser UUID support is required');
+    id=crypto.randomUUID();
+    localStorage.setItem(DEVICE_KEY_NAME,id);
+  }
+  return id;
+}
+
+async function callQuizFunction(payload){
+  const response=await fetch(QUIZ_FUNCTION_URL,{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'apikey':SUPABASE_PUBLISHABLE_KEY
+    },
+    body:JSON.stringify(payload)
+  });
+  let data={};
+  try{data=await response.json()}catch(_error){}
+  return {response,data};
+}
+
 async function registerAndStart(){
   if(registering)return;
   const name=nameInput.value.trim();
   if(!name){entryError.textContent='اول اسمت رو بنویس (●'+'◡'+'●)';nameInput.focus();return}
   if(name.length>80){entryError.textContent='اسم باید حداکثر ۸۰ حرف باشه.';return}
-  registering=true;beginBtn.disabled=true;nameInput.disabled=true;beginBtn.textContent='در حال ثبت اسم...';entryError.textContent='';
+  registering=true;beginBtn.disabled=true;nameInput.disabled=true;beginBtn.textContent='در حال بررسی و ثبت اسم...';entryError.textContent='';
   try{
-    const response=await fetch(SUPABASE_URL+'/rest/v1/quiz_participants',{
-      method:'POST',
-      headers:{
-        'Content-Type':'application/json',
-        'apikey':SUPABASE_PUBLISHABLE_KEY,
-        'Prefer':'return=minimal'
-      },
-      body:JSON.stringify({name:name,quiz_slug:'access-aggregate-functions'})
-    });
-    if(!response.ok)throw new Error('Registration failed: HTTP '+response.status);
-  }catch(error){
-    console.error(error);
-    entryError.textContent='ثبت اسم انجام نشد. اتصال اینترنت رو بررسی کن و دوباره امتحان کن.';
-    registering=false;beginBtn.disabled=false;nameInput.disabled=false;beginBtn.textContent='ثبت اسم و شروع آزمون';
-    return;
-  }
-  entry.hidden=true;quizArea.hidden=false;
-  try{
+    browserId=getBrowserId();
+    const {response,data}=await callQuizFunction({action:'register',name,client_id:browserId});
+    if(response.status===409&&data.error==='already_completed'){
+      entryError.textContent='این مرورگر قبلاً آزمون رو ثبت نهایی کرده. نمره ذخیره‌شده: '+fa(Number(data.score)||0)+' از '+fa(Number(data.max_score)||30)+'.';
+      beginBtn.textContent='این آزمون قبلاً انجام شده';
+      return;
+    }
+    if(!response.ok)throw new Error(data.message||data.error||('HTTP '+response.status));
+    if(!data.participant_id)throw new Error('شناسه شرکت‌کننده از سرور دریافت نشد.');
+    participantId=data.participant_id;
+    if(data.resumed&&data.saved_name){
+      entryError.textContent='ثبت قبلی این مرورگر پیدا شد؛ ادامه با نام '+data.saved_name;
+    }
+    entry.hidden=true;quizArea.hidden=false;
     await start();
     quizArea.scrollIntoView({behavior:'smooth',block:'start'});
   }catch(error){
     console.error(error);
-    document.getElementById('quiz').textContent='اسم ثبت شد، اما بارگذاری سؤال‌ها ناموفق بود. صفحه را دوباره بارگذاری کن.';
+    entryError.textContent='ثبت یا بررسی نام انجام نشد. اتصال اینترنت رو بررسی کن و دوباره امتحان کن.';
+    registering=false;beginBtn.disabled=false;nameInput.disabled=false;beginBtn.textContent='ثبت اسم و شروع آزمون';
   }
 }
 beginBtn.addEventListener('click',registerAndStart);
@@ -67,9 +94,43 @@ async function start(){if(!('DecompressionStream'in window)){document.getElement
 let Q=[],A=[],locked=false;const fa=n=>new Intl.NumberFormat('fa-IR').format(n);const quiz=document.getElementById('quiz'),count=document.getElementById('count'),bar=document.getElementById('bar'),submit=document.getElementById('submit'),result=document.getElementById('result');
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function draw(){quiz.innerHTML=Q.map((q,i)=>'<article class="q"><div class="qhead"><span>سؤال '+fa(i+1)+'</span><span class="level">'+(i<10?'دشوار':i<20?'متوسط رو به دشوار':'پیشرفته')+'</span></div><div class="question">'+esc(q[0])+'</div><div class="muted">'+esc(q[1])+'</div><pre class="sql">'+esc(q[2])+'</pre><div class="opts">'+q[3].map((o,j)=>'<label class="opt"><input type="radio" name="q'+i+'" value="'+j+'" '+(A[i]===j?'checked':'')+(locked?' disabled':'')+'><span>'+['۱','۲','۳','۴'][j]+') '+esc(o)+'</span></label>').join('')+'</div><div class="feedback" id="f'+i+'"></div></article>').join('');quiz.querySelectorAll('input').forEach(e=>e.addEventListener('change',ev=>{if(locked)return;A[+ev.target.name.slice(1)]=+ev.target.value;update()}))}
-function update(){const n=A.filter(x=>x!==null).length;count.textContent=fa(n)+' از ۳۰ پاسخ';bar.style.width=(n/30*100)+'%';submit.disabled=n!==30||locked}
-function finish(){if(locked||A.some(x=>x===null))return;locked=true;const s=Q.reduce((t,q,i)=>t+(A[i]===q[4]?1:0),0);Q.forEach((q,i)=>{const f=document.getElementById('f'+i),ok=A[i]===q[4];f.className='feedback show '+(ok?'good':'bad');f.innerHTML='<b>'+(ok?'✓ پاسخ درست':'✕ پاسخ نادرست')+' — گزینه '+['۱','۲','۳','۴'][q[4]]+'</b>'+esc(q[5])});quiz.querySelectorAll('input').forEach(e=>e.disabled=true);submit.disabled=true;document.getElementById('score').textContent=fa(s)+' از ۳۰';document.getElementById('percent').textContent='درصد: '+fa(Math.round(s/30*100))+'٪';document.getElementById('remark').textContent=s>=27?'عالی! تسلط بسیار خوبی داری.':s>=22?'خوب است؛ چند نکته نیاز به مرور دارد.':s>=15?'متوسط؛ پاسخ‌های تشریحی را مرور کن.':'برای تسلط بیشتر پاسخ‌های تشریحی را بررسی کن.';result.classList.add('show');result.scrollIntoView({behavior:'smooth'})}
-function reset(){A.fill(null);locked=false;result.classList.remove('show');draw();update();window.scrollTo({top:0,behavior:'smooth'})}
+function update(){const n=A.filter(x=>x!==null).length;count.textContent=fa(n)+' از ۳۰ پاسخ';bar.style.width=(n/30*100)+'%';submit.disabled=n!==30||locked||submitting}
+async function finish(){
+  if(locked||submitting||A.some(x=>x===null))return;
+  if(!participantId||!browserId){submitError.textContent='شناسه ثبت‌نام پیدا نشد؛ صفحه را دوباره بارگذاری کن.';return}
+  submitting=true;submit.disabled=true;submit.textContent='در حال محاسبه و ذخیره نمره...';submitError.textContent='';
+  try{
+    const {response,data}=await callQuizFunction({
+      action:'finish',
+      participant_id:participantId,
+      client_id:browserId,
+      answers:A
+    });
+    if(!(response.ok||(response.status===409&&data.error==='already_submitted'))) {
+      throw new Error(data.message||data.error||('HTTP '+response.status));
+    }
+    const s=Number(data.score);
+    if(!Number.isInteger(s)||s<0||s>30)throw new Error('نمره معتبر از سرور دریافت نشد.');
+    locked=true;submitting=false;
+    Q.forEach((q,i)=>{
+      const f=document.getElementById('f'+i),ok=A[i]===q[4];
+      f.className='feedback show '+(ok?'good':'bad');
+      f.innerHTML='<b>'+(ok?'✓ پاسخ درست':'✕ پاسخ نادرست')+' — گزینه '+['۱','۲','۳','۴'][q[4]]+'</b>'+esc(q[5]);
+    });
+    quiz.querySelectorAll('input').forEach(e=>e.disabled=true);
+    submit.disabled=true;submit.textContent='نمره در دیتابیس ذخیره شد';
+    document.getElementById('retry').hidden=true;
+    document.getElementById('score').textContent=fa(s)+' از ۳۰';
+    document.getElementById('percent').textContent='درصد: '+fa(Math.round(s/30*100))+'٪';
+    document.getElementById('remark').textContent=s>=27?'عالی! تسلط بسیار خوبی داری.':s>=22?'خوب است؛ چند نکته نیاز به مرور دارد.':s>=15?'متوسط؛ پاسخ‌های تشریحی را مرور کن.':'برای تسلط بیشتر پاسخ‌های تشریحی را بررسی کن.';
+    result.classList.add('show');result.scrollIntoView({behavior:'smooth'});
+  }catch(error){
+    console.error(error);
+    submitting=false;submit.disabled=false;submit.textContent='تلاش دوباره برای ثبت نمره';
+    submitError.textContent='نمره هنوز در دیتابیس ثبت نشده است. اتصال را بررسی کن و دوباره دکمه ثبت نهایی را بزن.';
+  }
+}
+function reset(){if(locked||submitting)return;A.fill(null);result.classList.remove('show');draw();update();window.scrollTo({top:0,behavior:'smooth'})}
 submit.addEventListener('click',finish);document.getElementById('clear').addEventListener('click',reset);document.getElementById('retry').addEventListener('click',reset);
 // آزمون پس از ثبت موفق نام شرکت‌کننده بارگذاری می‌شود.
 </script></body></html>
