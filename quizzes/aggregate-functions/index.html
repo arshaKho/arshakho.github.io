@@ -46,13 +46,19 @@ async function registerAndStart(){
       body:JSON.stringify({name:name,quiz_slug:'access-aggregate-functions'})
     });
     if(!response.ok)throw new Error('Registration failed: HTTP '+response.status);
-    entry.hidden=true;quizArea.hidden=false;
-    await start();
-    quizArea.scrollIntoView({behavior:'smooth',block:'start'});
   }catch(error){
     console.error(error);
     entryError.textContent='ثبت اسم انجام نشد. اتصال اینترنت رو بررسی کن و دوباره امتحان کن.';
     registering=false;beginBtn.disabled=false;nameInput.disabled=false;beginBtn.textContent='ثبت اسم و شروع آزمون';
+    return;
+  }
+  entry.hidden=true;quizArea.hidden=false;
+  try{
+    await start();
+    quizArea.scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(error){
+    console.error(error);
+    document.getElementById('quiz').textContent='اسم ثبت شد، اما بارگذاری سؤال‌ها ناموفق بود. صفحه را دوباره بارگذاری کن.';
   }
 }
 beginBtn.addEventListener('click',registerAndStart);
