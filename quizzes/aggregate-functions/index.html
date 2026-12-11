@@ -69,7 +69,7 @@ async function registerAndStart(){
     browserId=getBrowserId();
     const {response,data}=await callQuizFunction({action:'register',name,client_id:browserId});
     if(response.status===409&&data.error==='already_completed'){
-      entryError.textContent='این مرورگر قبلاً آزمون رو ثبت نهایی کرده. نمره ذخیره‌شده: '+fa(Number(data.score)||0)+' از '+fa(Number(data.max_score)||30)+'.';
+      entryError.textContent='گفتم فقط یکبار میتونی (❁´◡`❁) نمرت شد : '+fa(Number(data.score)||0)+' از '+fa(Number(data.max_score)||30);
       beginBtn.textContent='این آزمون قبلاً انجام شده';
       return;
     }
