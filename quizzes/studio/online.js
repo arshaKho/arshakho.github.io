@@ -60,7 +60,7 @@ function preview(){
  $('capacity').textContent='حداکثر '+fa(cap);$('amount').max=cap;
  $('all').textContent=keys.length===$('mods').children.length?'لغو انتخاب همه':'انتخاب همه';
  [...$('counts').querySelectorAll('button')].forEach((b,i)=>b.classList.toggle('on',n===10*(i+1)));
- $('guide').textContent=($('mode').value==='exam'?'پاسخنامه بعد از پایان آزمون.':'بعد از انتخاب، پاسخ همان سؤال قفل و توضیح نمایش داده می‌شود.')+' زمان صفر یعنی بدون محدودیت.';
+ $('guide').textContent=($('mode').value==='exam'?'پاسخنامه بعد از پایان آزمون.':'تا زدن «بررسی پاسخ» یا رفتن به سؤال دیگر می‌توانی گزینه را عوض کنی.')+' زمان صفر یعنی بدون محدودیت.';
  let missing=0;
  for(let k of ids)if($(k)){
   $(k).textContent=q?.[k]?fa(q[k])+' سؤال':'';
@@ -113,24 +113,54 @@ function grid(){
  $('progress').value=count();$('progress').max=S.list.length;
  $('status').textContent=fa(count())+' پاسخ • '+fa(S.list.length-count())+' سفید'
 }
-function go(i){if(busy)return;S.i=i;draw();scrollTo(0,0)}
-async function draw(v){
+async function commitChoice(){
+ if(S.pending===undefined||review||S.done)return;
+ const i=S.i;
+ const x=await api({op:'answer',id:S.id,i,v:S.pending});
+ S.a[i]=x.value;delete S.pending;save();grid();
+ return x
+}
+async function moveAfterSave(action){
+ if(busy)return;
+ busy=true;
+ let x;
+ try{x=await commitChoice()}catch(e){alert('پاسخ ثبت نشد. انتخابت محفوظ است. دوباره تلاش کن.');return}
+ finally{busy=false}
+ if(x?.expired)return finish(true);
+ action(x)
+}
+function go(i){if(i===S.i||!view.includes(i))return;return moveAfterSave(()=>{S.i=i;draw();scrollTo(0,0)})}
+async function draw(known){
  const token=++seq,i=S.i,[k,j]=S.list[i],ix=view.indexOf(i),el=$('sheet');
  save();grid();$('num').textContent='سؤال '+fa(i+1)+' از '+fa(S.list.length);
- el.textContent='در حال دریافت سؤال…';
+ if(!known)el.textContent='در حال دریافت سؤال…';
  try{
- const x=await api({op:v===undefined?'get':'answer',id:S.id,i,v});if(token!==seq)return;
- S.a[i]=x.value;save();grid();if(x.expired){busy=false;return finish(true)}
- const a=S.a[i],show=review||S.mode==='learn'&&a;
- el.innerHTML='<div class="row wrap"><span>'+mod(k)+' · '+esc(x.src)+' · سؤال '+esc(x.num)+'</span><button id="flag" class="flag">'+(S.flags[i]?'★ نشان‌دار':'☆ نشان کردن')+'</button></div>'+photo(x.img)+'<div class="answers">'+[1,2,3,4].map(v=>'<button class="'+(show?v===x.a?'good':v===a?'bad':'':v===a?'on':'')+'" '+(show?'disabled':'')+'>'+(show&&v===x.a?'✓ ':v===a?'● ':'')+'گزینهٔ '+fa(v)+'</button>').join('')+'</div><div class="row"><button id="prev" '+(!ix?'disabled':'')+'>قبلی</button>'+(show?'':'<button id="clear" class="link">پاک کردن</button>')+'<button class="main" id="next">'+(ix===view.length-1?(review?'کارنامه':'پایان آزمون'):'بعدی ←')+'</button></div>'+(show?'<h2 class="'+(a===x.a?'good':'bad')+'">'+(a===x.a?'درست':a?'غلط':'سفید')+' · پاسخ '+fa(x.a)+'</h2><small>'+esc(x.h)+'</small>'+explain(x)+(x.sol?'<details><summary>پاسخنامهٔ منبع</summary>'+photo(x.sol)+'</details>':'')+(x.b?'<details id="ref"><summary>مرور کتاب · صفحهٔ '+fa(x.b)+'</summary><div></div></details>':''):'');
+ const x=known||await api({op:'get',id:S.id,i});if(token!==seq)return;
+ if(x.a||review||x.expired)delete S.pending;S.a[i]=S.pending??x.value;save();grid();if(x.expired){busy=false;return finish(true)}
+ const a=S.a[i],show=review||S.mode==='learn'&&!!x.a;
+ el.innerHTML='<div class="row wrap"><span>'+mod(k)+' · '+esc(x.src)+' · سؤال '+esc(x.num)+'</span><button id="flag" class="flag">'+(S.flags[i]?'★ نشان‌دار':'☆ نشان کردن')+'</button></div>'+photo(x.img)+'<div class="answers">'+[1,2,3,4].map(v=>'<button class="'+(show?v===x.a?'good':v===a?'bad':'':v===a?'on':'')+'" '+(show?'disabled':'')+'>'+(show&&v===x.a?'✓ ':v===a?'● ':'')+'گزینهٔ '+fa(v)+'</button>').join('')+'</div><div class="row"><button id="prev" '+(!ix?'disabled':'')+'>قبلی</button>'+(show?'':'<button id="clear" class="link">پاک کردن</button>')+'<button class="main" id="next">'+(ix===view.length-1?(review?'کارنامه':'پایان آزمون'):'بعدی ←')+'</button></div>'+(!show&&S.mode==='learn'?'<button id="checkChoice" disabled>بررسی پاسخ</button>':'')+(show?'<h2 class="'+(a===x.a?'good':'bad')+'">'+(a===x.a?'درست':a?'غلط':'سفید')+' · پاسخ '+fa(x.a)+'</h2><small>'+esc(x.h)+'</small>'+explain(x)+(x.sol&&x.literalQuote?.trim()&&x.analysis?.length===4?'<details><summary>پاسخنامهٔ منبع</summary>'+photo(x.sol)+'</details>':'')+(x.b&&x.literalQuote?.trim()&&x.analysis?.length===4?'<details id="ref"><summary>مرور کتاب · صفحهٔ '+fa(x.b)+'</summary><p>'+esc(x.literalQuote)+'</p><div></div></details>':''):'');
  if($('ref'))$('ref').ontoggle=async function(){if(!this.open)return;let box=this.lastChild;try{box.innerHTML=photo((await api({op:'book',id:S.id,i})).img)}catch{box.textContent='صفحه دریافت نشد. دوباره باز کن.'}};
- $('flag').onclick=()=>{S.flags[i]=!S.flags[i];draw()};
- async function answer(v){if(show||S.done||busy)return;if(S.deadline&&Date.now()>=S.deadline)return finish(true);busy=true;try{await draw(v)}finally{busy=false}}
- el.querySelectorAll('.answers button').forEach((b,n)=>b.onclick=()=>answer(n+1));if($('clear'))$('clear').onclick=()=>answer(0);
+ $('flag').onclick=()=>{S.flags[i]=!S.flags[i];$('flag').textContent=S.flags[i]?'★ نشان‌دار':'☆ نشان کردن';save();grid()};
+ function answer(v){
+  if(show||S.done||busy||token!==seq)return;
+  if(S.deadline&&Date.now()>=S.deadline)return finish(true);
+  S.a[i]=S.pending=v;save();
+  el.querySelectorAll('.answers button').forEach((b,n)=>{
+    b.classList.toggle('on',n+1===v);b.setAttribute('aria-pressed',String(n+1===v));
+    b.textContent=(v===n+1?'● ':'')+'گزینهٔ '+fa(n+1)
+  });
+  if($('checkChoice'))$('checkChoice').disabled=!v;
+  grid()
+ }
+ if($('checkChoice')){
+  $('checkChoice').disabled=!a;
+  $('checkChoice').onclick=()=>moveAfterSave(result=>draw(result))
+ }
+  el.querySelectorAll('.answers button').forEach((b,n)=>b.onclick=()=>answer(n+1));if($('clear'))$('clear').onclick=()=>answer(0);
  $('prev').onclick=()=>go(view[ix-1]);$('next').onclick=()=>ix+1<view.length?go(view[ix+1]):$('end').click()
- }catch{if(token===seq){el.innerHTML='سؤال بارگیری نشد. <button id="retry">تلاش مجدد</button>';$('retry').onclick=()=>draw(v)}}
+ }catch{if(token===seq){el.innerHTML='سؤال بارگیری نشد. <button id="retry">تلاش مجدد</button>';$('retry').onclick=()=>draw()}}
 }
-$('leave').onclick=()=>{if(!busy){seq++;review?report():home()}};
+$('leave').onclick=()=>moveAfterSave(()=>{seq++;review?report():home()});
 $('end').onclick=()=>review?report():finish(false);
 let busy=false;
 function clock(){
@@ -138,7 +168,7 @@ function clock(){
  if(review){$('time').textContent='مرور';return}
  const t=Math.max(0,Math.floor((S.deadline?S.deadline-Date.now():Date.now()-S.start)/1000));
  $('time').textContent=fa(Math.floor(t/60))+':'+fa(t%60).padStart(2,'۰');
- if(S.deadline&&Date.now()>=S.deadline&&!busy)finish(true)
+ if(S.deadline&&!busy&&S.deadline-Date.now()<=3000&&Date.now()<S.deadline&&S.pending!==undefined)moveAfterSave(x=>{if(x?.a)draw(x)});else if(S.deadline&&Date.now()>=S.deadline&&!busy)finish(true)
 }
 setInterval(clock,500);
 function score(index){
@@ -148,7 +178,7 @@ function score(index){
 async function finish(auto){
  if(S.done||busy)return;
  if(!auto&&!confirm('آزمون با '+fa(S.list.length-count())+' سؤال سفید پایان یابد؟'))return;
- busy=true;try{Object.assign(S,await api({op:'finish',id:S.id}));S.done=true}catch(e){showPage('setup');home();alert(e.message);return}finally{busy=false}
+ busy=true;seq++;try{await commitChoice();Object.assign(S,await api({op:'finish',id:S.id}));S.done=true}catch(e){showPage('setup');home();alert(e.message);return}finally{busy=false}
  const g=score([...S.list.keys()]);H.unshift({...g,name:S.name,course:S.course,date:S.end});H=H.slice(0,40);write('past',H);save();report();
 }
 function plot(label,I){
