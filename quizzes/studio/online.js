@@ -26,15 +26,7 @@ document.getElementById('logout').onclick=async()=>{
  sessionStorage.removeItem('token7');sessionStorage.removeItem('user7');sessionStorage.removeItem('refresh7');
  try{await fetch(server+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey,Authorization:'Bearer '+token7},signal:AbortSignal.timeout(4000)})}finally{location.reload()}
 };
-document.getElementById('login').onsubmit=async e=>{
- e.preventDefault();const signup=e.submitter?.value==='signup';$('note').textContent='در حال اتصال…';
- try{
- const r=await fetch(server+'/auth/v1/'+(signup?'signup':'token?grant_type=password'),{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value.trim(),password:$('pw').value})});
- const x=await r.json();if(!r.ok){$('note').textContent=r.status===429?'کمی بعد دوباره امتحان کن.':'ایمیل، تأیید حساب و رمز را بررسی کن.';return}
- if(!x.access_token){$('note').textContent='ایمیل تأیید را بررسی کن، سپس از همین صفحه وارد شو.';return}
- saveSession(x)
- }catch{$('note').textContent='اتصال برقرار نشد. دوباره امتحان کن.'}
-};
+
 
 const $=id=>document.getElementById(id),fa=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:1}),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const courses={paye:'دانش فنی پایه',takhasosi:'دانش فنی تخصصی',tolid:'تولید محتوای الکترونیک و برنامه‌سازی',tejarat:'تجارت الکترونیک و امنیت شبکه',tosee:'توسعهٔ برنامه‌سازی و پایگاه داده'};
@@ -186,7 +178,7 @@ function saveSession(x){
  sessionStorage.setItem('refresh7',x.refresh_token);
  sessionStorage.setItem('token7',token7=x.access_token);
  sessionStorage.setItem('user7',user=x.user.id);
- $('pw').value='';enter()
+ enter()
 }
 function base64url(bytes){
  return btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
@@ -210,7 +202,7 @@ async function bootLogin(){
  const note=$('googleNote'),btn=$('google');
  let msg=failed?'ورود کامل نشد. دوباره امتحان کن.':'';
  if(code&&!failed){
-   $('login').inert=true;
+
    try{
     const pending=JSON.parse(sessionStorage.getItem(pk));
     sessionStorage.removeItem(pk);
@@ -220,7 +212,7 @@ async function bootLogin(){
     if(!response.ok)throw Error('invalid');
     saveSession(await response.json());return
    }catch{msg='تأیید ورود انجام نشد. در همین زبانه دوباره وارد شو.'}
-   finally{$('login').inert=false}
+
  }
  if(failed)sessionStorage.removeItem(pk);
  try{
@@ -228,9 +220,9 @@ async function bootLogin(){
    if(!r.ok)throw Error('settings');
    if((await r.json()).external?.google===true){
     btn.disabled=false;btn.onclick=startGoogle;
-    if(!$('login').contains(document.activeElement)&&!$('email').value)$('emailBox').open=false;
+
     note.textContent=msg||'با حساب گوگل وارد شو. نیازی به ساخت رمز جداگانه نداری.';
-   }else note.textContent='ورود با گوگل هنوز فعال نشده است. اگر حساب داری با ایمیل وارد شو.'
+   }else note.textContent='ورود با گوگل فعلاً در دسترس نیست. کمی بعد دوباره تلاش کن.'
  }catch{note.textContent=msg||'بررسی ورود گوگل انجام نشد. صفحه را دوباره بارگذاری کن.'}
 }
 bootLogin();
