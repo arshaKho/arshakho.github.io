@@ -2,9 +2,9 @@
 <html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050919">
 <title>کوییزساز آرشا | شبکه و نرم‌افزار</title>
 <link rel="stylesheet" href="style.css">
-<body><nav><a href="../../" dir="ltr">&lt; <b>ARSHA</b>.KHO /&gt;</a><button hidden id="hist">◷　کارنامه‌های من</button></nav>
+<body><nav><a href="../../" dir="ltr">&lt; <b>ARSHA</b>.KHO /&gt;</a><button hidden id="logout">خروج</button><button hidden id="hist">◷　کارنامه‌های من</button></nav>
 <main id="mount"><header><div><small>شبکه و نرم‌افزار رایانه</small><h1>کوییزساز <em>آرشا</em></h1><p>۵٬۱۵۲ تست • ۲۳ پودمان • ۵ درس</p></div><img src="hero.webp" alt=""></header>
-<section class="card"><h2>انتخاب بانک سؤال</h2><p id="note">فایل کامل <bdi>Arsha-Studio-v2.zip</bdi> را بدون استخراج انتخاب کن. فایل روی دستگاهت خوانده می‌شود و به سایت فرستاده نمی‌شود.</p><input type="file" id="file" accept=".zip"></section></main><main hidden id="setup">
+<section class="card"><h2>ورود به آزمون</h2><form id="login"><label>ایمیل<input dir="ltr" type="email" id="email" autocomplete="username" required></label><label>رمز عبور<input dir="ltr" type="password" id="pw" autocomplete="current-password" required minlength="8"></label><button class="main">ورود</button> <button value="signup">ساخت حساب</button><p id="note" role="status">برای حساب جدید، ایمیل تأیید را باز کن و سپس به همین صفحه برگرد.</p></form></section></main><main hidden id="setup">
 <header><div><small>شبکه و نرم‌افزار رایانه</small><h1>آزمون <em>خودت</em> رو بساز</h1><p id="stat"></p></div><img src="hero.webp" alt=""></header>
 <div id="resume" hidden class="card"></div>
 <div class="columns">
@@ -20,8 +20,7 @@
 <div class="row"><label>حالت<select id="mode"><option value="exam">آزمونی</option><option value="learn">آموزشی</option></select></label><label>زمان کل (دقیقه)<input type="number" min="0" max="600" id="minutes" value="0"></label></div>
 <p id="guide"></p>
 <label><input type="checkbox" id="negative" checked> نمرهٔ منفی کنکور</label>
-<div id="online" hidden><p>با شروع آزمون موافقت می‌کنی که در پایان، نام، زمان و پاسخ‌ها برای تصحیح به سرور ارسال بشه و خلاصهٔ کارنامه برای مدیر در تلگرام بره.</p><details><summary>کد کلاس (اگر مدیر داده)</summary><input type="password" id="classCode" autocomplete="off" maxlength="80"></details></div><p id="offline" hidden>نسخهٔ محلی • نتیجه فقط روی دستگاه ذخیره می‌شود.</p>
-<div id="plan" aria-live="polite"></div><button id="start" class="main">شروع آزمون　←</button>
+<p>نام، زمان و پاسخ‌ها برای تصحیح و کارنامه ذخیره می‌شوند. حداکثر ۴۰ سؤال در آزمون و در هر ۲۴ ساعت ۱۰ آزمون و ۱۲۰ سؤال.</p><div id="plan" aria-live="polite"></div><button id="start" class="main">شروع آزمون　←</button>
 </section></div></main>
 <main hidden id="play"><div class="row bar"><button id="leave">بازگشت</button><b id="num"></b><bdi id="time"></bdi></div><progress id="progress"></progress>
 <div class="card" id="sheet"></div>
@@ -29,4 +28,4 @@
 <main hidden id="reports"></main>
 <dialog id="pop"><button onclick="this.parentNode.close()">بستن ×</button><div id="past"></div></dialog>
 <footer>آرشـا　 /　 بانک تست پودمانی</footer>
-<script src="config.js"></script><script src="hashes.js"></script><script src="mount.js"></script></body></html>
+<script src="online.js"></script></body></html>
