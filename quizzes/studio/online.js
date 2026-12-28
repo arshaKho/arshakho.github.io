@@ -32,7 +32,7 @@ document.getElementById('login').onsubmit=async e=>{
  const r=await fetch(server+'/auth/v1/'+(signup?'signup':'token?grant_type=password'),{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value.trim(),password:$('pw').value})});
  const x=await r.json();if(!r.ok){$('note').textContent=r.status===429?'کمی بعد دوباره امتحان کن.':'ایمیل، تأیید حساب و رمز را بررسی کن.';return}
  if(!x.access_token){$('note').textContent='ایمیل تأیید را بررسی کن، سپس از همین صفحه وارد شو.';return}
- sessionStorage.setItem('refresh7',x.refresh_token);token7=x.access_token;user=x.user.id;sessionStorage.setItem('token7',token7);sessionStorage.setItem('user7',user);$('pw').value='';enter()
+ saveSession(x)
  }catch{$('note').textContent='اتصال برقرار نشد. دوباره امتحان کن.'}
 };
 
@@ -178,4 +178,59 @@ $('hist').onclick=()=>{
  $('past').innerHTML='<h2>آخرین کارنامه‌ها</h2>'+(H.map(x=>'<div class="row"><div>'+esc(x.name)+' · '+esc(courses[x.course])+'<br><span>'+new Date(x.date).toLocaleDateString('fa-IR')+' · '+fa(x.r)+' درست از '+fa(x.n)+'</span></div><bdi>'+fa(x.p)+'٪</bdi></div>').join('')||'هنوز آزمونی تموم نکردی.')+'<button id="erase">پاک کردن تاریخچه</button>';
  $('erase').onclick=()=>{if(confirm('خلاصهٔ کارنامه‌های محلی پاک شود؟')){H=[];write('past',H);$('pop').close()}};$('pop').showModal()
 };
-if(token7&&user)enter()
+const returnURL='https://arshakho.github.io/quizzes/studio/';
+const pk='studio.google.pkce.v1';
+function saveSession(x){
+ if(!x.access_token||!x.refresh_token||!x.user?.id||!x.user.email_confirmed_at)throw Error('unconfirmed');
+ sessionStorage.removeItem(pk);
+ sessionStorage.setItem('refresh7',x.refresh_token);
+ sessionStorage.setItem('token7',token7=x.access_token);
+ sessionStorage.setItem('user7',user=x.user.id);
+ $('pw').value='';enter()
+}
+function base64url(bytes){
+ return btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+}
+async function startGoogle(){
+ $('google').disabled=true;
+ try{
+ const verifier=base64url(crypto.getRandomValues(new Uint8Array(48)));
+ const challenge=base64url(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
+ sessionStorage.setItem(pk,JSON.stringify({verifier,at:Date.now()}));
+ const url=new URL(server+'/auth/v1/authorize');
+ url.search=new URLSearchParams({provider:'google',redirect_to:returnURL,code_challenge:challenge,code_challenge_method:'s256'});
+ location.assign(url.href)
+ }catch{$('googleNote').textContent='شروع ورود ممکن نشد. دسترسی مرورگر به حافظهٔ موقت را بررسی کن.';$('google').disabled=false}
+}
+async function bootLogin(){
+ const query=new URLSearchParams(location.search),hash=new URLSearchParams(location.hash.slice(1));
+ const code=query.get('code'),failed=query.has('error')||hash.has('error');
+ if(code||failed||hash.has('access_token'))history.replaceState(null,'',location.pathname);
+ if(token7&&user){enter();return}
+ const note=$('googleNote'),btn=$('google');
+ let msg=failed?'ورود کامل نشد. دوباره امتحان کن.':'';
+ if(code&&!failed){
+   $('login').inert=true;
+   try{
+    const pending=JSON.parse(sessionStorage.getItem(pk));
+    sessionStorage.removeItem(pk);
+    if(!pending?.verifier||Date.now()-pending.at>900000)throw Error('expired');
+    note.textContent='در حال تأیید ورود…';
+    const response=await fetch(server+'/auth/v1/token?grant_type=pkce',{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify({auth_code:code,code_verifier:pending.verifier}),signal:AbortSignal.timeout(15000)});
+    if(!response.ok)throw Error('invalid');
+    saveSession(await response.json());return
+   }catch{msg='تأیید ورود انجام نشد. در همین زبانه دوباره وارد شو.'}
+   finally{$('login').inert=false}
+ }
+ if(failed)sessionStorage.removeItem(pk);
+ try{
+   const r=await fetch(server+'/auth/v1/settings',{headers:{apikey},cache:'no-store',signal:AbortSignal.timeout(8000)});
+   if(!r.ok)throw Error('settings');
+   if((await r.json()).external?.google===true){
+    btn.disabled=false;btn.onclick=startGoogle;
+    if(!$('login').contains(document.activeElement)&&!$('email').value)$('emailBox').open=false;
+    note.textContent=msg||'با حساب گوگل وارد شو. نیازی به ساخت رمز جداگانه نداری.';
+   }else note.textContent='ورود با گوگل هنوز فعال نشده است. اگر حساب داری با ایمیل وارد شو.'
+ }catch{note.textContent=msg||'بررسی ورود گوگل انجام نشد. صفحه را دوباره بارگذاری کن.'}
+}
+bootLogin();
