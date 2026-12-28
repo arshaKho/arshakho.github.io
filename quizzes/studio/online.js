@@ -100,7 +100,14 @@ $('start').onclick=async()=>{
  }catch(e){alert(e.message)}finally{busy=false}
 };
 const data=s=>'data:image/jpeg;base64,'+s;
-function photo(s){return '<div class="photo"><img alt="تصویر آزمون یا مرجع" src="'+data(s)+'" onclick="this.classList.toggle(\'big\')"></div>'}
+$('closePast').onclick=()=>$('pop').close();
+document.addEventListener('click',e=>{if(e.target.matches('.photo img'))e.target.classList.toggle('big')});
+function photo(s){return typeof s==='string' && /^[A-Za-z0-9+/]+=*$/.test(s)?'<div class="photo"><img alt="تصویر آزمون یا مرجع" src="'+data(s)+'"></div>':'تصویر در دسترس نیست'}
+function explain(x){
+ const summary=x.y?'<p>'+esc(x.y)+'</p>':'';
+ if(!Array.isArray(x.analysis)||x.analysis.length!==4||!x.analysis.every(t=>typeof t==='string'&&t.trim()))return summary+'<p><small>تحلیل جداگانهٔ چهار گزینه هنوز بررسی نشده است.</small></p>';
+ return summary+'<h3>بررسی چهار گزینه</h3>'+x.analysis.map((t,z)=>'<p><b class="'+(z+1===x.a?'good':'bad')+'">گزینهٔ '+fa(z+1)+(z+1===x.a?' · درست':' · نادرست')+'</b><br>'+esc(t)+'</p>').join('');
+}
 function openPlay(rev,filter='all'){
  review=rev;view=S.list.map((_,i)=>i).filter(i=>filter==='all'||filter==='flag'&&S.flags[i]||filter==='wrong'&&S.a[i]!==S.keys[i]);
  if(!view.length)return alert('سؤالی در این بخش وجود ندارد.');
@@ -123,7 +130,7 @@ async function draw(v){
  const x=await api({op:v===undefined?'get':'answer',id:S.id,i,v});if(token!==seq)return;
  S.a[i]=x.value;save();grid();if(x.expired){busy=false;return finish(true)}
  const a=S.a[i],show=review||S.mode==='learn'&&a;
- el.innerHTML='<div class="row wrap"><span>'+mod(k)+' · '+esc(x.src)+' · سؤال '+esc(x.num)+'</span><button id="flag" class="flag">'+(S.flags[i]?'★ نشان‌دار':'☆ نشان کردن')+'</button></div>'+photo(x.img)+'<div class="answers">'+[1,2,3,4].map(v=>'<button class="'+(show?v===x.a?'good':v===a?'bad':'':v===a?'on':'')+'" '+(show?'disabled':'')+'>'+(show&&v===x.a?'✓ ':v===a?'● ':'')+'گزینهٔ '+fa(v)+'</button>').join('')+'</div><div class="row"><button id="prev" '+(!ix?'disabled':'')+'>قبلی</button>'+(show?'':'<button id="clear" class="link">پاک کردن</button>')+'<button class="main" id="next">'+(ix===view.length-1?(review?'کارنامه':'پایان آزمون'):'بعدی ←')+'</button></div>'+(show?'<h2 class="'+(a===x.a?'good':'bad')+'">'+(a===x.a?'درست':a?'غلط':'سفید')+' · پاسخ '+fa(x.a)+'</h2><small>'+esc(x.h)+'</small><p>'+esc(x.y)+'</p>'+(x.sol?'<details><summary>پاسخنامهٔ منبع</summary>'+photo(x.sol)+'</details>':'')+(x.b?'<details id="ref"><summary>مرور کتاب · صفحهٔ '+fa(x.b)+'</summary><div></div></details>':''):'');
+ el.innerHTML='<div class="row wrap"><span>'+mod(k)+' · '+esc(x.src)+' · سؤال '+esc(x.num)+'</span><button id="flag" class="flag">'+(S.flags[i]?'★ نشان‌دار':'☆ نشان کردن')+'</button></div>'+photo(x.img)+'<div class="answers">'+[1,2,3,4].map(v=>'<button class="'+(show?v===x.a?'good':v===a?'bad':'':v===a?'on':'')+'" '+(show?'disabled':'')+'>'+(show&&v===x.a?'✓ ':v===a?'● ':'')+'گزینهٔ '+fa(v)+'</button>').join('')+'</div><div class="row"><button id="prev" '+(!ix?'disabled':'')+'>قبلی</button>'+(show?'':'<button id="clear" class="link">پاک کردن</button>')+'<button class="main" id="next">'+(ix===view.length-1?(review?'کارنامه':'پایان آزمون'):'بعدی ←')+'</button></div>'+(show?'<h2 class="'+(a===x.a?'good':'bad')+'">'+(a===x.a?'درست':a?'غلط':'سفید')+' · پاسخ '+fa(x.a)+'</h2><small>'+esc(x.h)+'</small>'+explain(x)+(x.sol?'<details><summary>پاسخنامهٔ منبع</summary>'+photo(x.sol)+'</details>':'')+(x.b?'<details id="ref"><summary>مرور کتاب · صفحهٔ '+fa(x.b)+'</summary><div></div></details>':''):'');
  if($('ref'))$('ref').ontoggle=async function(){if(!this.open)return;let box=this.lastChild;try{box.innerHTML=photo((await api({op:'book',id:S.id,i})).img)}catch{box.textContent='صفحه دریافت نشد. دوباره باز کن.'}};
  $('flag').onclick=()=>{S.flags[i]=!S.flags[i];draw()};
  async function answer(v){if(show||S.done||busy)return;if(S.deadline&&Date.now()>=S.deadline)return finish(true);busy=true;try{await draw(v)}finally{busy=false}}
