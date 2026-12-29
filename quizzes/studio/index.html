@@ -3,11 +3,36 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src https://wwrpqepcljoluzavvtde.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer"><title>کوییزساز آرشا | شبکه و نرم‌افزار</title>
 <link rel="stylesheet" href="style.css?v=6">
-<body><nav><a href="../../" dir="ltr">&lt; <b>ARSHA</b>.KHO /&gt;</a><button hidden id="logout">خروج</button><button hidden id="hist">◷　کارنامه‌های من</button></nav>
+<style>
+nav{flex-wrap:wrap}nav a{margin-left:auto}.authCols{display:grid;grid-template-columns:1fr 1.18fr;gap:20px}.authBox label{margin-top:12px}.authBox input:focus{outline:2px solid var(--a)}.authBox .row{align-items:end;gap:7px}.authBox [role=status]{color:#ffbd91}.welcome{background:radial-gradient(ellipse at 10% 110%,#163f65,transparent 65%),#0c1932}.welcome h2{margin-top:8px}.welcome #google{margin:28px auto 10px}#memberForm{max-width:530px;margin:32px auto}#challenge{border-radius:8px;max-width:48%;object-fit:contain}#directory{width:min(800px,96%);color:inherit;max-height:88dvh}#directory::backdrop{background:#01051cbd}#people article{border-top:1px solid var(--l);padding:14px 0;overflow-wrap:anywhere}#people strong{color:var(--g)}#people bdi{display:inline-block;max-width:100%}#admin{color:var(--a)}#dirMsg{color:var(--a)}
+@media(max-width:730px){.authCols{display:block}.welcome #google{margin-top:12px}nav{gap:6px}nav a{font-size:14px}#directory{padding:14px}}
+</style><body><nav><a href="../../" dir="ltr">&lt; <b>ARSHA</b>.KHO /&gt;</a><button hidden id="admin">مدیریت کاربران</button><button hidden id="logout">خروج</button><button hidden id="hist">◷　کارنامه‌های من</button></nav>
 <main id="mount"><header><div><small>شبکه و نرم‌افزار رایانه</small><h1>کوییزساز <em>آرشا</em></h1><p>۵٬۱۵۲ تست • ۲۳ پودمان • ۵ درس</p></div><img src="hero.webp" alt=""></header>
-<section class="card"><h2>ورود به آزمون</h2><button id="google" type="button" disabled>ورود با Google</button>
-<p id="googleNote" role="status">در حال بررسی دسترسی به گوگل…</p>
-</section></main><main hidden id="setup">
+<div class="authCols">
+<section class="card welcome"><small>حساب گوگل</small><h2>اولین باره اینجایی؟</h2><p>با گوگل وارد شو و یک‌بار مشخصاتت رو کامل کن. اگه قبلاً هم آزمون دادی، از همون حساب گوگل استفاده کن تا کارنامه‌هات رو داشته باشی.</p>
+<button id="google" type="button" disabled>ورود با Google</button><p id="googleNote" role="status">در حال بررسی ورود گوگل…</p>
+</section>
+<form class="card authBox" id="passLogin"><h2>ورود با رمز عبور</h2>
+<label>نام کاربری، موبایل یا ایمیل<input name="username" dir="ltr" autocomplete="username" required maxlength="254" id="ident" autocapitalize="off"></label>
+<label>رمز عبور<input type="password" dir="ltr" autocomplete="current-password" id="pass" required maxlength="256"></label>
+<div class="row"><label>کد تصویر<input id="digits" autocomplete="off" dir="ltr" required maxlength="6" minlength="6" inputmode="numeric"></label><img hidden id="challenge" width="146" height="45" alt="کد شش رقمی"><button type="button" id="reloadCode" aria-label="تصویر جدید">↻</button></div>
+<p role="status" id="loginMsg"></p><button class="main" id="passBtn" disabled>ورود</button>
+<p>رمزت رو فراموش کردی؟ با گوگل وارد شو.</p></form></div>
+</main>
+<main id="register" hidden><form id="memberForm" class="card authBox"><small>آخرین قدم برای ورود</small><h2>تکمیل حساب کاربری</h2>
+<label>نام کاربری یکتا<input id="handle" autocomplete="username" dir="ltr" required minlength="3" maxlength="24" pattern="[a-zA-Z][a-zA-Z0-9_]{2,23}" autocapitalize="off"></label>
+<span>۳ تا ۲۴ کاراکتر، شروع با حرف انگلیسی، سپس حروف انگلیسی، عدد یا زیرخط</span>
+<label>نام مستعار<input id="alias" autocomplete="nickname" minlength="2" maxlength="40" required></label>
+<label>شماره موبایل ایران<input id="mobile" type="tel" dir="ltr" autocomplete="tel" required maxlength="22" placeholder="0912 …"></label>
+<span>این شماره برای ورود ذخیره می‌شه و مدیر سایت اون رو می‌بینه. تأیید پیامکی نداره.</span>
+<label>رمز عبور جدید<input type="password" dir="ltr" id="pw1" autocomplete="new-password" minlength="10" maxlength="72" required></label>
+<span>حداقل ۱۰ کاراکتر و حداکثر ۷۲ بایت</span>
+<label>تکرار رمز عبور<input type="password" dir="ltr" id="pw2" autocomplete="new-password" required maxlength="72"></label>
+<p id="regMsg" role="status"></p><button class="main" id="saveMember">ذخیره و ورود به آزمون</button>
+</form></main>
+<dialog id="directory"><div class="row"><h2>مدیریت کاربران</h2><button id="closeDir">بستن ×</button></div>
+<form id="searchUsers" class="row"><input type="search" id="searchTerm" placeholder="نام، نام کاربری، ایمیل یا موبایل" aria-label="جستجوی کاربر" maxlength="80"><button>جستجو</button></form>
+<p id="dirMsg" role="status"></p><div id="people"></div><div class="row"><button id="prevUsers">قبلی</button><button id="nextUsers">بعدی</button></div></dialog><main hidden id="setup">
 <header><div><small>شبکه و نرم‌افزار رایانه</small><h1>آزمون <em>خودت</em> رو بساز</h1><p id="stat"></p></div><img src="hero.webp" alt=""></header>
 <div id="resume" hidden class="card"></div>
 <div class="columns">
@@ -31,4 +56,4 @@
 <main hidden id="reports"></main>
 <dialog id="pop"><button id="closePast">بستن ×</button><div id="past"></div></dialog>
 <footer>آرشـا　 /　 بانک تست پودمانی</footer>
-<script src="online.js?v=7"></script></body></html>
+<script src="account-v1.js"></script></body></html>
