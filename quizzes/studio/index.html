@@ -11,7 +11,7 @@
 @media(max-width:840px){.columns,.answers{grid-template-columns:1fr 1fr}.columns{grid-template-columns:1fr}#schoolView .r{grid-template-columns:1fr}.hero .desc h1{font-size:20px}#brandBar{justify-content:space-between}.shell main{padding-inline:12px}.sidebar{z-index:10}#schoolView .hero .actions{gap:7px}.steps button{font-size:12px}.trend{gap:4px}}.dashboardBody{max-width:1450px;padding:26px 3.4% 60px;margin:auto}.dashboardBody #schoolView>h3{margin:18px 0}.dashboardBody #schoolView:has(.steps){background:white;border:1px solid var(--edge);border-radius:19px;padding:21px}#schoolView .steps button{min-width:0}#schoolView .steps button.selected{background:#e6faf5}#schoolView .hero svg{pointer-events:none}#schoolView .hero .actions button{margin:0}#publicHome .brand b{color:#10263b}#publicHome .hero{min-height:190px;display:flex;align-items:center}#publicHome .hero p{margin-bottom:14px}#publicHome .hero .tag{font-size:13px;background:#ffffff20;color:white}#challenge{border-radius:12px}#grid button.current{border-color:var(--teal);color:var(--teal)}@media(max-width:840px){.dashboardBody{padding:16px 3.4% 60px}.dashboardBody #schoolView:has(.steps){padding:12px}#publicHome .hero .tag{font-size:11px;white-space:normal}} .captchaRow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px}.captchaRow label{grid-column:1/-1;margin:0}#challenge{display:block;width:208px;max-width:100%;height:auto;border:1px solid var(--edge);background:#f4f4f4;object-fit:contain}#reloadCode{justify-self:start;white-space:nowrap}#loginMsg{color:#8f4414}@media(max-width:500px){.captchaRow{grid-template-columns:1fr;justify-items:center}.captchaRow label{width:100%}#reloadCode{justify-self:center}}</style><body>
 <div id="publicHome"><div class="between"><div id="brand" class="brand flex"></div><button hidden id="logout">خروج</button></div><main id="mount"><div id="cover"></div><section class="card" style="margin-bottom:16px"><div class="between"><b>وضعیت اتصال</b><button type="button" class="selected" id="netTest">تست اتصال</button></div><div id="netDetail" hidden><div class="row"><span>تنظیمات ورود</span><b id="net-settings">—</b></div><div class="row"><span>کپچا</span><b id="net-captcha">—</b></div><p id="netHint"></p></div><p role="status" id="netResult"></p><small>تست بدون ارسال نام کاربری یا رمز انجام می‌شود و تصویر تازه می‌گیرد.</small></section>
 <div class="grid">
-<section class="card welcome"><small>حساب گوگل</small><h2>اولین باره اینجایی؟</h2><p>با گوگل وارد شو و یک‌بار مشخصاتت رو کامل کن. اگه قبلاً هم آزمون دادی، از همون حساب گوگل استفاده کن تا کارنامه‌هات رو داشته باشی.</p>
+<section class="card welcome"><small>حساب گوگل</small><h2>ثبت‌نام یا ورود با گوگل</h2><p>اگر رمز موقت دعوت داری، اول با گوگل وارد شو و در فرم تکمیل حساب رمز دعوت را وارد کن. اگه قبلاً هم آزمون دادی، از همون حساب گوگل استفاده کن تا کارنامه‌هات رو داشته باشی.</p>
 <button id="google" type="button" disabled>ورود با Google</button><p id="googleNote" role="status">در حال بررسی ورود گوگل…</p>
 </section>
 <form class="card authBox" id="passLogin"><h2>ورود با رمز عبور</h2>
@@ -30,7 +30,7 @@
 <label>رمز عبور جدید<input type="password" dir="ltr" id="pw1" autocomplete="new-password" minlength="10" maxlength="72" required></label>
 <span>حداقل ۱۰ کاراکتر و حداکثر ۷۲ بایت</span>
 <label>تکرار رمز عبور<input type="password" dir="ltr" id="pw2" autocomplete="new-password" required maxlength="72"></label>
-<p id="regMsg" role="status"></p><button class="main" id="saveMember">ذخیره و ورود به آزمون</button>
+<label>رمز موقت دعوت (فقط اگر از فاندر گرفته‌ای)<input id="invitation" type="password" dir="ltr" autocomplete="off" maxlength="32"></label><p id="regMsg" role="status"></p><button class="main" id="saveMember">ذخیره و ورود به آزمون</button>
 </form></main>
 </div>
 <dialog id="directory"><div class="row"><h2>مدیریت کاربران</h2><button id="closeDir">بستن ×</button></div>
@@ -63,4 +63,4 @@
 <section class="card"><div class="row"><b id="status"></b><button id="end">پایان آزمون</button></div><div id="grid"></div></section></main>
 <main hidden id="reports"></main>
 <dialog id="pop"><button id="closePast">بستن ×</button><div id="past"></div></dialog>
-</div></div></div><button hidden id="hist">کارنامه</button><script src="academy-6.js"></script></body></html>
+</div></div></div><button hidden id="hist">کارنامه</button><script src="academy-7.js"></script></body></html>
