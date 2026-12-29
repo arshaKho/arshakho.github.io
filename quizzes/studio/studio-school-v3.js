@@ -1,0 +1,520 @@
+'use strict';
+const catalog={"paye-1": ["کلیات", 285, 10], "paye-3": ["مبناها", 216, 8], "paye-4": ["تجزیه و تحلیل سیستم‌های اطلاعاتی", 191, 7], "paye-5": ["فناوری‌های نوین", 169, 5], "takhasosi-1": ["دسته‌بندی و انتخاب شبکه", 348, 9], "takhasosi-2": ["تحلیل امنیت در فاوا", 464, 12], "takhasosi-3": ["کسب اطلاعات فنی", 293, 8], "takhasosi-4": ["تحلیل و کاربست شبکه‌های مجازی", 180, 8], "takhasosi-5": ["کاربرد هوش مصنوعی", 181, 10], "tejarat-1": ["ایجاد کار و کسب الکترونیکی", 230, 9], "tejarat-2": ["توسعهٔ کار و کسب الکترونیکی", 299, 8], "tejarat-3": ["راه‌اندازی مسیریاب", 206, 7], "tejarat-4": ["تنظیمات امنیت شبکه", 120, 12], "tejarat-5": ["نصب و راه‌اندازی شبکه‌افزارها", 141, 23], "tolid-1": ["طراحی گرافیکی", 205, 11], "tolid-2": ["طراحی محتوای الکترونیک", 190, 6], "tolid-3": ["تولید چندرسانه‌ای", 180, 6], "tolid-4": ["حل مسائل ساده", 141, 8], "tolid-5": ["حل مسائل شرطی", 136, 9], "tosee-1": ["پیاده‌سازی پایگاه داده", 288, 26], "tosee-2": ["مدیریت مجموعه داده", 228, 24], "tosee-3": ["طراحی واسط گرافیکی", 213, 35], "paye-2": ["حل مسئله (الگوریتم و روندنما)", 248, 8]};
+const server='https://wwrpqepcljoluzavvtde.supabase.co',apikey='sb_publishable_8QMX8xXZnxJEhgqaYvQ-5Q_lpJM3sC9';
+let token7=sessionStorage.getItem('token7'),user=sessionStorage.getItem('user7');
+let refreshing;
+async function renew(){
+ const refresh_token=sessionStorage.getItem('refresh7');
+ if(!refresh_token)return false;
+ const r=await fetch(server+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify({refresh_token})});
+ if(!r.ok)return false;
+ const x=await r.json();if(x.user.id!==user)return false;
+ sessionStorage.setItem('refresh7',x.refresh_token);sessionStorage.setItem('token7',token7=x.access_token);return true
+}
+async function api(p,retry=true){
+ const r=await fetch(server+'/rest/v1/rpc/arsha_quiz',{method:'POST',headers:{apikey,Authorization:'Bearer '+token7,'Content-Type':'application/json'},body:JSON.stringify({p}),signal:AbortSignal.timeout(20000)});
+ if(r.status===401&&retry){
+ refreshing??=renew().finally(()=>refreshing=null);
+ if(await refreshing)return api(p,false)
+ }
+ if(r.status===401){sessionStorage.removeItem('token7');location.reload();throw Error('دوباره وارد شو')}
+ const x=await r.json();
+ if(!r.ok)throw Error(x.message==='quota'?'سقف آزمون ۲۴ ساعت اخیر پر شده.':'ثبت درخواست انجام نشد. دوباره تلاش کن.');
+ return x
+}
+document.getElementById('logout').onclick=async()=>{
+ sessionStorage.removeItem('token7');sessionStorage.removeItem('user7');sessionStorage.removeItem('refresh7');
+ try{await fetch(server+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey,Authorization:'Bearer '+token7},signal:AbortSignal.timeout(4000)})}finally{location.reload()}
+};
+
+
+const $=id=>document.getElementById(id),fa=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:1}),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const courses={paye:'دانش فنی پایه',takhasosi:'دانش فنی تخصصی',tolid:'تولید محتوای الکترونیک و برنامه‌سازی',tejarat:'تجارت الکترونیک و امنیت شبکه',tosee:'توسعهٔ برنامه‌سازی و پایگاه داده'};
+const ids=Object.keys(catalog).sort(),topics=k=>catalog[k][2],mod=k=>'پودمان '+fa(k.at(-1)),selected=()=>[...document.querySelectorAll('#mods :checked')].map(e=>e.value);
+function quotas(keys,n){
+ const out=Object.fromEntries(keys.map(k=>[k,0]));
+ if(!Number.isInteger(n)||n>40||n<keys.length||n>keys.reduce((s,k)=>s+catalog[k][1],0))return null;
+ while(n)for(const k of keys)if(n&&out[k]<catalog[k][1]){out[k]++;n--}
+ return out
+}
+function read(k,d){try{return JSON.parse(localStorage.getItem('studio3'+user+k))??d}catch{return d}}
+let warned=false;
+function write(k,v){try{localStorage.setItem('studio3'+user+k,JSON.stringify(v))}catch{if(!warned)alert('فضای ذخیره در دسترس نیست. با بستن صفحه پیشرفت پاک می‌شود.');warned=true}}
+let S=null,H=[],review=false,view=[],seq=0;
+function enter(){
+ S=read('active',null);H=read('past',[]);$('mount').hidden=true;$('hist').hidden=$('logout').hidden=false;
+ if(S){$('course').value=S.course;$('who').value=S.name}
+ modules();home()
+}
+const save=()=>write('active',S),count=()=>S.a.filter(Boolean).length;
+function showPage(id){for(let k of ['setup','play','reports'])$(k).hidden=k!==id;window.scrollTo(0,0)}
+$('course').innerHTML=Object.entries(courses).map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('');
+$('stat').textContent=fa(ids.reduce((s,k)=>s+catalog[k][1],0))+' تست • '+fa(ids.length)+' پودمان • ۵ درس';
+
+function modules(){
+ $('mods').innerHTML=ids.filter(k=>k.startsWith($('course').value+'-')).map((k,i)=>'<label class="module"><input type="checkbox" value="'+k+'" '+(i<2?'checked':'')+'><div><b>'+mod(k)+' · '+esc(catalog[k][0])+'</b><span>'+fa(topics(k))+' مبحث　·　'+fa(catalog[k][1])+' تست</span></div><strong id="'+k+'"></strong></label>').join('');
+ preview()
+}
+function preview(){
+ const keys=selected(),n=+$('amount').value,cap=Math.min(40,keys.reduce((s,k)=>s+catalog[k][1],0)),q=quotas(keys,n),m=+$('minutes').value;
+ $('capacity').textContent='حداکثر '+fa(cap);$('amount').max=cap;
+ $('all').textContent=keys.length===$('mods').children.length?'لغو انتخاب همه':'انتخاب همه';
+ [...$('counts').querySelectorAll('button')].forEach((b,i)=>b.classList.toggle('on',n===10*(i+1)));
+ $('guide').textContent=($('mode').value==='exam'?'پاسخنامه بعد از پایان آزمون.':'تا زدن «بررسی پاسخ» یا رفتن به سؤال دیگر می‌توانی گزینه را عوض کنی.')+' زمان صفر یعنی بدون محدودیت.';
+ let missing=0;
+ for(let k of ids)if($(k)){
+  $(k).textContent=q?.[k]?fa(q[k])+' سؤال':'';
+  if(q?.[k])missing+=Math.max(0,topics(k)-q[k])
+ }
+ let err=!keys.length?'یک پودمان انتخاب کن.':!q?'تعداد باید بین '+fa(keys.length)+' و '+fa(cap)+' باشد.':(!Number.isInteger(m)||m<0||m>600)?'زمان باید عدد صحیح بین صفر و ۶۰۰ باشد.':'';
+ $('plan').textContent=err||(missing?'با این تقسیم، '+fa(missing)+' مبحث به‌صورت تصادفی کنار می‌ماند. برای پوشش کامل تعداد را بیشتر کن.':'از همهٔ '+fa(keys.reduce((a,k)=>a+topics(k),0))+' مبحث انتخابی سؤال می‌گیری.');
+ const mixed=$('selection').value==='review';$('reviewNote').hidden=!mixed;
+ if(mixed&&!err){$('plan').textContent='هدف مرور '+fa(Math.round(n*.7))+' سؤال از '+fa(n)+' سؤال است. تعداد هر پودمان به سابقهٔ غلط‌ها بستگی دارد.';for(let k of keys)if($(k))$(k).textContent='';}
+ $('start').disabled=!!err
+}
+$('course').onchange=modules;
+$('all').onclick=()=>{let on=selected().length!==$('mods').children.length;for(let el of $('mods').querySelectorAll('input'))el.checked=on;preview()};
+$('setup').oninput=preview;
+[...$('counts').querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>{$('amount').value=(i+1)*10;preview()});
+function home(){
+ showPage('setup');$('resume').hidden=!S;
+ if(S){$('resume').innerHTML='<div class="row"><b>'+courses[S.course]+' · '+fa(count())+' از '+fa(S.list.length)+'</b><button id="back">'+(S.done?'آخرین کارنامه':'ادامهٔ آزمون')+'</button></div>';$('back').onclick=()=>S.done?report():openPlay(false)}
+}
+$('start').onclick=async()=>{
+ preview();if($('start').disabled)return;
+ if(!$('who').value.trim()){$('who').focus();alert('نام یا نام مستعار را وارد کن.');return}
+ if(busy){alert('لطفاً صبر کن.');return}
+ if(S&&!S.done&&!confirm('آزمون نیمه‌تمام پاک شود؟'))return;
+ if(busy)return;busy=true;
+ try{
+ const opts={selection:$('selection').value,name:$('who').value.trim(),mode:$('mode').value,neg:$('negative').checked,minutes:+$('minutes').value,mods:selected(),n:+$('amount').value};
+ const result=await api({op:'start',...opts});
+ S={...result,...opts,course:$('course').value,i:0,flags:{},deadline:opts.minutes?result.start+opts.minutes*60000:0};
+ save();openPlay(false)
+ }catch(e){alert(e.message)}finally{busy=false}
+};
+const data=s=>'data:image/jpeg;base64,'+s;
+$('closePast').onclick=()=>$('pop').close();
+document.addEventListener('click',e=>{if(e.target.matches('.photo img'))e.target.classList.toggle('big')});
+function photo(s){return typeof s==='string' && /^[A-Za-z0-9+/]+=*$/.test(s)?'<div class="photo"><img alt="تصویر آزمون یا مرجع" src="'+data(s)+'"></div>':'تصویر در دسترس نیست'}
+function explain(x){
+ const summary=x.y?'<p>'+esc(x.y)+'</p>':'';
+ if(!Array.isArray(x.analysis)||x.analysis.length!==4||!x.analysis.every(t=>typeof t==='string'&&t.trim()))return summary+'<p><small>تحلیل جداگانهٔ چهار گزینه هنوز بررسی نشده است.</small></p>';
+ return summary+'<h3>بررسی چهار گزینه</h3>'+x.analysis.map((t,z)=>'<p><b class="'+(z+1===x.a?'good':'bad')+'">گزینهٔ '+fa(z+1)+(z+1===x.a?' · درست':' · نادرست')+'</b><br>'+esc(t)+'</p>').join('');
+}
+function openPlay(rev,filter='all'){
+ review=rev;view=S.list.map((_,i)=>i).filter(i=>filter==='all'||filter==='flag'&&S.flags[i]||filter==='wrong'&&S.a[i]!==S.keys[i]);
+ if(!view.length)return alert('سؤالی در این بخش وجود ندارد.');
+ if(rev)S.i=view[0];
+ showPage('play');$('mixReport')?.remove();if(S.reviewed!=null){let note=document.createElement('p');note.id='mixReport';note.textContent='مرور ترکیبی • '+fa(S.reviewed)+' سؤال از غلط‌های قبلی و '+fa(S.list.length-S.reviewed)+' سؤال دیگر';$('play').prepend(note)}$('leave').textContent=rev?'کارنامه':'بازگشت';$('end').textContent=rev?'کارنامه':'پایان آزمون';draw();clock()
+}
+function grid(){
+ $('grid').replaceChildren();for(const i of view){
+  const b=document.createElement('button');b.textContent=(S.flags[i]?'★ ':'')+fa(i+1);b.className=(i===S.i?'current ':'')+(S.a[i]?(review?(S.a[i]===S.keys[i]?'good':'bad'):'on'):'');b.onclick=()=>go(i);$('grid').append(b)
+ }
+ $('progress').value=count();$('progress').max=S.list.length;
+ $('status').textContent=fa(count())+' پاسخ • '+fa(S.list.length-count())+' سفید'
+}
+async function commitChoice(){
+ if(S.pending===undefined||review||S.done)return;
+ const i=S.i;
+ const x=await api({op:'answer',id:S.id,i,v:S.pending});
+ S.a[i]=x.value;delete S.pending;save();grid();
+ return x
+}
+async function moveAfterSave(action){
+ if(busy)return;
+ busy=true;
+ let x;
+ try{x=await commitChoice()}catch(e){alert('پاسخ ثبت نشد. انتخابت محفوظ است. دوباره تلاش کن.');return}
+ finally{busy=false}
+ if(x?.expired)return finish(true);
+ action(x)
+}
+function go(i){if(i===S.i||!view.includes(i))return;return moveAfterSave(()=>{S.i=i;draw();scrollTo(0,0)})}
+async function draw(known){
+ const token=++seq,i=S.i,[k,j]=S.list[i],ix=view.indexOf(i),el=$('sheet');
+ save();grid();$('num').textContent='سؤال '+fa(i+1)+' از '+fa(S.list.length);
+ if(!known)el.textContent='در حال دریافت سؤال…';
+ try{
+ const x=known||await api({op:'get',id:S.id,i});if(token!==seq)return;
+ if(x.a||review||x.expired)delete S.pending;S.a[i]=S.pending??x.value;save();grid();if(x.expired){busy=false;return finish(true)}
+ const a=S.a[i],show=review||S.mode==='learn'&&!!x.a;
+ el.innerHTML='<div class="row wrap"><span>'+mod(k)+' · '+esc(x.src)+' · سؤال '+esc(x.num)+'</span><button id="flag" class="flag">'+(S.flags[i]?'★ نشان‌دار':'☆ نشان کردن')+'</button></div>'+photo(x.img)+'<div class="answers">'+[1,2,3,4].map(v=>'<button class="'+(show?v===x.a?'good':v===a?'bad':'':v===a?'on':'')+'" '+(show?'disabled':'')+'>'+(show&&v===x.a?'✓ ':v===a?'● ':'')+'گزینهٔ '+fa(v)+'</button>').join('')+'</div><div class="row"><button id="prev" '+(!ix?'disabled':'')+'>قبلی</button>'+(show?'':'<button id="clear" class="link">پاک کردن</button>')+'<button class="main" id="next">'+(ix===view.length-1?(review?'کارنامه':'پایان آزمون'):'بعدی ←')+'</button></div>'+(!show&&S.mode==='learn'?'<button id="checkChoice" disabled>بررسی پاسخ</button>':'')+(show?'<h2 class="'+(a===x.a?'good':'bad')+'">'+(a===x.a?'درست':a?'غلط':'سفید')+' · پاسخ '+fa(x.a)+'</h2><small>'+esc(x.h)+'</small>'+explain(x)+(x.sol&&x.literalQuote?.trim()&&x.analysis?.length===4?'<details><summary>پاسخنامهٔ منبع</summary>'+photo(x.sol)+'</details>':'')+(x.b&&x.literalQuote?.trim()&&x.analysis?.length===4?'<details id="ref"><summary>مرور کتاب · صفحهٔ '+fa(x.b)+'</summary><p>'+esc(x.literalQuote)+'</p><div></div></details>':''):'');
+ if($('ref'))$('ref').ontoggle=async function(){if(!this.open)return;let box=this.lastChild;try{box.innerHTML=photo((await api({op:'book',id:S.id,i})).img)}catch{box.textContent='صفحه دریافت نشد. دوباره باز کن.'}};
+ $('flag').onclick=()=>{S.flags[i]=!S.flags[i];$('flag').textContent=S.flags[i]?'★ نشان‌دار':'☆ نشان کردن';save();grid()};
+ function answer(v){
+  if(show||S.done||busy||token!==seq)return;
+  if(S.deadline&&Date.now()>=S.deadline)return finish(true);
+  S.a[i]=S.pending=v;save();
+  el.querySelectorAll('.answers button').forEach((b,n)=>{
+    b.classList.toggle('on',n+1===v);b.setAttribute('aria-pressed',String(n+1===v));
+    b.textContent=(v===n+1?'● ':'')+'گزینهٔ '+fa(n+1)
+  });
+  if($('checkChoice'))$('checkChoice').disabled=!v;
+  grid()
+ }
+ if($('checkChoice')){
+  $('checkChoice').disabled=!a;
+  $('checkChoice').onclick=()=>moveAfterSave(result=>draw(result))
+ }
+  el.querySelectorAll('.answers button').forEach((b,n)=>b.onclick=()=>answer(n+1));if($('clear'))$('clear').onclick=()=>answer(0);
+ $('prev').onclick=()=>go(view[ix-1]);$('next').onclick=()=>ix+1<view.length?go(view[ix+1]):$('end').click()
+ }catch{if(token===seq){el.innerHTML='سؤال بارگیری نشد. <button id="retry">تلاش مجدد</button>';$('retry').onclick=()=>draw()}}
+}
+$('leave').onclick=()=>moveAfterSave(()=>{seq++;review?report():home()});
+$('end').onclick=()=>review?report():finish(false);
+let busy=false;
+function clock(){
+ if(!S||$('play').hidden)return;
+ if(review){$('time').textContent='مرور';return}
+ const t=Math.max(0,Math.floor((S.deadline?S.deadline-Date.now():Date.now()-S.start)/1000));
+ $('time').textContent=fa(Math.floor(t/60))+':'+fa(t%60).padStart(2,'۰');
+ if(S.deadline&&!busy&&S.deadline-Date.now()<=3000&&Date.now()<S.deadline&&S.pending!==undefined)moveAfterSave(x=>{if(x?.a)draw(x)});else if(S.deadline&&Date.now()>=S.deadline&&!busy)finish(true)
+}
+setInterval(clock,500);
+function score(index){
+ let r=0,w=0;for(let i of index)if(S.a[i])S.a[i]===S.keys[i]?r++:w++;
+ const n=index.length;return {r,w,u:n-r-w,n,p:100*(r-(S.neg?w/3:0))/n}
+}
+async function finish(auto){
+ if(S.done||busy)return;
+ if(!auto&&!confirm('آزمون با '+fa(S.list.length-count())+' سؤال سفید پایان یابد؟'))return;
+ busy=true;seq++;try{await commitChoice();Object.assign(S,await api({op:'finish',id:S.id}));S.done=true}catch(e){showPage('setup');home();alert(e.message);return}finally{busy=false}
+ const g=score([...S.list.keys()]);H.unshift({...g,name:S.name,course:S.course,date:S.end});H=H.slice(0,40);write('past',H);save();report();
+}
+function plot(label,I){
+ const {r,w,u,n,p}=score(I);
+ return '<div class="row wrap"><b>'+esc(label)+'</b><span>'+fa(r)+' درست · '+fa(w)+' غلط · '+fa(u)+' سفید　<bdi>'+fa(p)+'٪</bdi></span></div><div class="line"><b style="width:'+100*r/n+'%"></b><i style="width:'+100*w/n+'%"></i></div>'
+}
+function report(){
+ seq++;showPage('reports');const g=score([...S.list.keys()]),r=100*g.r/g.n,w=r+100*g.w/g.n;
+ const mods=[...new Set(S.list.map(v=>v[0]))].sort();
+ $('reports').innerHTML='<section class="card"><div class="row"><h2>کارنامهٔ '+esc(S.name)+'</h2><button id="new">آزمون جدید</button></div><small>'+courses[S.course]+' · '+fa(Math.round((S.end-S.start)/1000))+' ثانیه</small><div class="ring" style="background:conic-gradient(var(--g) '+r+'%,var(--r) 0 '+w+'%,#405675 0)"><bdi>'+fa(S.percent)+'٪</bdi></div><center>'+(S.neg?'با نمرهٔ منفی یک‌سوم':'بدون نمرهٔ منفی')+'<br><b class="good">'+fa(g.r)+' درست</b>　<b class="bad">'+fa(g.w)+' غلط</b>　'+fa(g.u)+' سفید</center><div class="row wrap"><button id="rev" class="main">مرور پاسخنامه</button><button id="wrong">غلط و سفید</button><button id="marked">نشان‌دارها</button></div><div id="cloud">کارنامه در سرور ثبت شد.</div></section><section class="card"><h2>عملکرد به تفکیک پودمان</h2>'+mods.map(k=>{
+ const I=S.list.map((_,i)=>i).filter(i=>S.list[i][0]===k),topic=i=>S.list[i][1],hs=new Set(I.map(topic));
+ return plot(mod(k)+' · '+catalog[k][0],I)+'<details><summary>جزئیات '+fa(hs.size)+' مبحث از '+fa(topics(k))+'</summary>'+[...hs].map(h=>plot(h,I.filter(i=>topic(i)===h))).join('')+'</details>'
+ }).join('')+'</section>';
+ $('new').onclick=home;$('rev').onclick=()=>openPlay(true);$('wrong').onclick=()=>openPlay(true,'wrong');$('marked').onclick=()=>openPlay(true,'flag');
+ 
+}
+
+$('hist').onclick=()=>{
+ $('past').innerHTML='<h2>آخرین کارنامه‌ها</h2>'+(H.map(x=>'<div class="row"><div>'+esc(x.name)+' · '+esc(courses[x.course])+'<br><span>'+new Date(x.date).toLocaleDateString('fa-IR')+' · '+fa(x.r)+' درست از '+fa(x.n)+'</span></div><bdi>'+fa(x.p)+'٪</bdi></div>').join('')||'هنوز آزمونی تموم نکردی.')+'<button id="erase">پاک کردن تاریخچه</button>';
+ $('erase').onclick=()=>{if(confirm('خلاصهٔ کارنامه‌های محلی پاک شود؟')){H=[];write('past',H);$('pop').close()}};$('pop').showModal()
+};
+const returnURL='https://arshakho.github.io/quizzes/studio/';
+const pk='studio.google.pkce.v1';
+function saveSession(x){
+ if(!x.access_token||!x.refresh_token||!x.user?.id||!x.user.email_confirmed_at)throw Error('unconfirmed');
+ sessionStorage.removeItem(pk);
+ sessionStorage.setItem('refresh7',x.refresh_token);
+ sessionStorage.setItem('token7',token7=x.access_token);
+ sessionStorage.setItem('user7',user=x.user.id);
+ openMember()
+}
+function base64url(bytes){
+ return btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+}
+async function startGoogle(){
+ $('google').disabled=true;
+ try{
+ const verifier=base64url(crypto.getRandomValues(new Uint8Array(48)));
+ const challenge=base64url(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
+ sessionStorage.setItem(pk,JSON.stringify({verifier,at:Date.now()}));
+ const url=new URL(server+'/auth/v1/authorize');
+ url.search=new URLSearchParams({provider:'google',redirect_to:returnURL,code_challenge:challenge,code_challenge_method:'s256'});
+ location.assign(url.href)
+ }catch{$('googleNote').textContent='شروع ورود ممکن نشد. دسترسی مرورگر به حافظهٔ موقت را بررسی کن.';$('google').disabled=false}
+}
+async function bootLogin(){
+ const query=new URLSearchParams(location.search),hash=new URLSearchParams(location.hash.slice(1));
+ const code=query.get('code'),failed=query.has('error')||hash.has('error');
+ if(code||failed||hash.has('access_token'))history.replaceState(null,'',location.pathname);
+ if(token7&&user){await openMember();return}
+ const note=$('googleNote'),btn=$('google');
+ let msg=failed?'ورود کامل نشد. دوباره امتحان کن.':'';
+ if(code&&!failed){
+
+   try{
+    const pending=JSON.parse(sessionStorage.getItem(pk));
+    sessionStorage.removeItem(pk);
+    if(!pending?.verifier||Date.now()-pending.at>900000)throw Error('expired');
+    note.textContent='در حال تأیید ورود…';
+    const response=await fetch(server+'/auth/v1/token?grant_type=pkce',{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify({auth_code:code,code_verifier:pending.verifier}),signal:AbortSignal.timeout(15000)});
+    if(!response.ok)throw Error('invalid');
+    saveSession(await response.json());return
+   }catch{msg='تأیید ورود انجام نشد. در همین زبانه دوباره وارد شو.'}
+
+ }
+ if(failed)sessionStorage.removeItem(pk);
+ try{
+   const r=await fetch(server+'/auth/v1/settings',{headers:{apikey},cache:'no-store',signal:AbortSignal.timeout(8000)});
+   if(!r.ok)throw Error('settings');
+   if((await r.json()).external?.google===true){
+    btn.disabled=false;btn.onclick=startGoogle;
+
+    note.textContent=msg||'ورود با گوگل برای حساب‌های قبلی هم فعاله.';
+   }else note.textContent='ورود با گوگل فعلاً در دسترس نیست. کمی بعد دوباره تلاش کن.'
+ }catch{note.textContent=msg||'بررسی ورود گوگل انجام نشد. صفحه را دوباره بارگذاری کن.'}
+}
+
+const latin=s=>s.replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)&15));
+function normalize(s){
+ const t=latin(s.trim()).replace(/[\s()-]/g,'').replace(/^(?:\+98|0098|98)9/,'09');
+ return /^09\d{9}$/.test(t)?t:s.trim().toLowerCase()
+}
+async function account(p,retry=true){
+ const r=await fetch(server+'/rest/v1/rpc/studio_account',{method:'POST',headers:{apikey,Authorization:'Bearer '+token7,'Content-Type':'application/json'},body:JSON.stringify({p}),signal:AbortSignal.timeout(15000)});
+ if(r.status===401&&retry&&await renew())return account(p,false);
+ if(!r.ok)throw Error('session');
+ return r.json()
+}
+async function openMember(){
+ $('logout').hidden=false;
+ try{
+ const m=await account({op:'me'});
+ $('mount').hidden=true;
+ if(!m.ready){
+ $('register').hidden=false;
+ $('handle').value=m.handle||'';$('alias').value=m.alias||'';$('mobile').value=m.mobile||'';return
+ }
+ $('register').hidden=true;$('admin').hidden=!m.admin;$('who').value=m.alias;
+ enter();initSchool().catch(()=>{$('schoolBtn').hidden=false})
+ }catch{
+ $('googleNote').textContent='بررسی حساب انجام نشد. خروج رو بزن و دوباره با گوگل وارد شو.';
+ $('passLogin').hidden=true
+ }
+}
+$('memberForm').onsubmit=async e=>{
+ e.preventDefault();
+ const handle=$('handle').value.toLowerCase(),alias=$('alias').value.trim(),mobile=normalize($('mobile').value),password=$('pw1').value;
+ const msg=$('regMsg');
+ if(!/^09\d{9}$/.test(mobile))return msg.textContent='شماره موبایل ایران رو درست وارد کن.';
+ if(alias.length<2)return msg.textContent='نام مستعار خیلی کوتاهه.';
+ if(password!==$('pw2').value)return msg.textContent='رمزها یکی نیستند.';
+ if(password.trim().length<10||new TextEncoder().encode(password).length>72)return msg.textContent='طول رمز رو بررسی کن.';
+ $('saveMember').disabled=true;msg.textContent='در حال ثبت…';
+ try{
+ const a=await account({op:'reserve',handle,alias,mobile});
+ if(!a.ok)return msg.textContent='نام کاربری یا موبایل قبلاً ثبت شده. مشخصات رو بررسی کن.';
+ const r=await fetch(server+'/auth/v1/user',{method:'PUT',headers:{apikey,Authorization:'Bearer '+token7,'Content-Type':'application/json'},body:JSON.stringify({password}),signal:AbortSignal.timeout(20000)});
+ if(!r.ok&&(await r.json()).code!=='same_password')return msg.textContent='رمز ذخیره نشد. یک رمز قوی‌تر امتحان کن یا دوباره با گوگل وارد شو.';
+ await account({op:'finish',handle,mobile});
+ $('memberForm').reset();await openMember()
+ }catch{msg.textContent='تکمیل حساب انجام نشد. دوباره با گوگل وارد شو و تلاش کن.'}
+ finally{$('saveMember').disabled=false}
+};
+async function gate(body){
+ const r=await fetch(server+'/functions/v1/studio-login',{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(18000)});
+ const x=await r.json();if(!r.ok)throw Error(x.error||'server');return x
+}
+let cid='',authBusy=false;
+const errors={captcha:'کد نادرست یا منقضی شده. تصویر جدید رو وارد کن.',limit:'درخواست‌های زیادی ثبت شده. ده دقیقه بعد امتحان کن.',invalid:'شناسه یا رمز درست نیست. برای اولین ورود از گوگل استفاده کن.'};
+async function newCaptcha(keep=false){
+ if(authBusy)return;authBusy=true;
+ $('passBtn').disabled=$('reloadCode').disabled=true;$('challenge').hidden=true;$('digits').value='';cid='';
+ if(!keep)$('loginMsg').textContent='در حال دریافت تصویر…';
+ try{
+ const x=await gate({op:'captcha'});
+ if(!x.cid||!x.image.startsWith('data:image/bmp;base64,'))throw Error();
+ cid=x.cid;$('challenge').src=x.image;$('challenge').hidden=false;$('passBtn').disabled=false;
+ if(!keep)$('loginMsg').textContent=''
+ }catch(e){$('loginMsg').textContent=errors[e.message]||'تصویر دریافت نشد. دکمهٔ ↻ رو بزن.'}
+ finally{$('reloadCode').disabled=false;authBusy=false}
+}
+$('reloadCode').onclick=()=>newCaptcha();
+$('passLogin').onsubmit=async e=>{
+ e.preventDefault();if(!cid||authBusy)return;
+ const code=latin($('digits').value);
+ if(!/^\d{6}$/.test(code))return $('loginMsg').textContent='شش رقم تصویر رو وارد کن.';
+ $('passBtn').disabled=$('reloadCode').disabled=authBusy=true;$('loginMsg').textContent='در حال ورود…';
+ try{
+ const x=await gate({op:'login',cid,code,ident:normalize($('ident').value),password:$('pass').value});
+ $('passLogin').reset();saveSession(x)
+ }catch(e){$('loginMsg').textContent=errors[e.message]||'ورود انجام نشد. دوباره تلاش کن.';authBusy=false;await newCaptcha(true)}
+};
+let offsetUsers=0,searchText='',requestNo=0;
+const dateFa=s=>s?new Date(s).toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'}):'—';
+async function directory(offset){
+ const req=++requestNo;
+ $('prevUsers').disabled=$('nextUsers').disabled=true;
+ $('dirMsg').textContent='در حال دریافت کاربران…';$('people').replaceChildren();
+ try{
+ const x=await account({op:'users',q:searchText,offset});
+ if(req!==requestNo)return;
+ offsetUsers=offset;$('dirMsg').textContent=fa(x.total)+' کاربر'+(x.total?' • صفحهٔ '+fa(offset/25+1):'');
+ for(const a of x.users){
+ const row=document.createElement('article');
+ const add=(tag,t)=>{const el=document.createElement(tag);el.textContent=t;row.append(el)};
+ add('strong',a.ready?a.alias_name+'  ·  @'+a.handle:'پروفایل تکمیل نشده');
+ add('br','');add('bdi',a.email||'—');add('span','　 •　 ');add('bdi',a.mobile||'—');
+ add('p','عضویت '+dateFa(a.created_at)+'　 |　 آخرین ورود '+dateFa(a.last_sign_in_at)+'　 |　 '+fa(a.tests)+' آزمون تمام‌شده');
+ $('people').append(row)
+ }
+ $('prevUsers').disabled=!offset;$('nextUsers').disabled=offset+25>=x.total
+ }catch{if(req===requestNo)$('dirMsg').textContent='دسترسی تأیید نشد یا ارتباط قطع شده. با گوگل وارد شو.'}
+}
+$('admin').onclick=()=>{$('directory').showModal();directory(0)};
+$('closeDir').onclick=()=>$('directory').close();
+$('directory').onclose=()=>{requestNo++;$('people').replaceChildren();$('searchTerm').value=searchText=''};
+$('searchUsers').onsubmit=e=>{e.preventDefault();searchText=latin($('searchTerm').value.trim());directory(0)};
+$('prevUsers').onclick=()=>directory(offsetUsers-25);
+$('nextUsers').onclick=()=>directory(offsetUsers+25);
+if(!token7&&!new URLSearchParams(location.search).has('code'))newCaptcha();
+bootLogin().then(()=>{if(!token7&&!cid&&!authBusy)newCaptcha()});
+
+
+let schoolInfo
+async function schoolRPC(p,retry=true){
+ let res=await fetch(server+'/rest/v1/rpc/school_studio',{method:'POST',headers:{apikey,Authorization:'Bearer '+token7,'Content-Type':'application/json'},body:JSON.stringify({p}),signal:AbortSignal.timeout(25000)})
+ if(res.status===401&&retry){refreshing??=renew().finally(()=>refreshing=null);if(await refreshing)return schoolRPC(p,false)}
+ let x=await res.json()
+ if(!res.ok)throw Error(({slow:'دو ثانیه بین پیام‌ها فاصله بگذار.',google:'برای مدیریت با گوگل وارد شو.',locked:'زمان ورود یا پاسخ‌گویی مجاز نیست.',invalid:'اطلاعات و زمان شروع را بررسی کن.',rate:'کمی صبر کن و دوباره تلاش کن.',room:'کلاس و دسترسی را بررسی کن.'})[x.message]||'درخواست انجام نشد. دسترسی یا اتصال را بررسی کن.')
+ return x
+}
+async function initSchool(){schoolInfo=await schoolRPC({op:'me'});$('schoolBtn').hidden=schoolInfo.role==='member'}
+;(()=>{
+const box=$('schoolBox'),v=$('schoolView'),nav=$('schoolNav'),msg=t=>$('schoolMsg').textContent=t,roles={founder:'فاندر',manager:'مدیر مدرسه',teacher:'معلم',student:'دانش‌آموز',member:'عضو معمولی'}
+let room='',timer,ver=0,teacher,admin,founder,student
+const rpc=(op,p={})=>schoolRPC({op,room,...p}),safe=fn=>async ev=>{let b=ev?.currentTarget;if(b?.tagName==='BUTTON')b.disabled=true;msg('');try{await fn(ev)}catch(e){msg(e.message);box.scrollTop=0}finally{if(b)b.disabled=false}},click=(id,fn)=>$(id).onclick=safe(fn),button=(id,t,primary=false)=>`<button id="${id}" class="${primary?'action':''}">${esc(t)}</button>`,opt=(id,t)=>`<option value="${esc(id).replaceAll('"','&quot;')}">${esc(t)}</option>`,value=id=>$(id).value.trim(),date=t=>new Date(t).toLocaleString('fa-IR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tehran',hourCycle:'h23'}),roomName=s=>s.split(':')[0]+' · '+courses[s.split(':')[1]]
+function reset(html=''){clearInterval(timer);v.innerHTML=html;msg('');box.scrollTop=0;return ++ver}
+$('schoolClose').onclick=()=>box.close();box.onclose=()=>{reset();nav.innerHTML=''}
+click('schoolBtn',async()=>{box.showModal();await menu()})
+async function menu(){
+ reset('در حال دریافت کلاس‌ها…');await initSchool()
+ let {role,rooms}=schoolInfo;rooms=rooms||[];founder=role==='founder';admin=founder||role==='manager';student=role==='student';teacher=founder||role==='teacher'
+ $('schoolTitle').textContent='مدرسهٔ آرشا · '+roles[role]
+ if(!rooms.includes(room))room=rooms[0]||''
+ nav.innerHTML=(room?'<label>کلاس و درس<select id="room">'+rooms.map(s=>opt(s,roomName(s))).join('')+'</select></label>'+button('events','آزمون‌ها')+button('chat','گفت‌وگو')+(teacher?button('create','ساخت آزمون',true)+button('mine','سؤال‌های من'):''):'')+(admin?button('people','اعضا و دسترسی‌ها'):'')
+ if(admin)click('people',people)
+ if(!room){reset(admin?'ابتدا به اعضای ثبت‌نام‌شده کلاس و درس اختصاص بده.':'هنوز کلاسی برای این حساب ثبت نشده.');if(admin)await people();return}
+ $('room').value=room;$('room').onchange=safe(async()=>{room=value('room');await events()})
+ click('events',events);click('chat',chat)
+ if(teacher){click('create',()=>builder());click('mine',()=>builder(true))}
+ await events()
+}
+async function people(){
+ let id=reset(),rows=await rpc('people');if(ver!==id)return
+ v.innerHTML='<p>برای هر نفر می‌توانی چند ترکیب کلاس و درس تعیین کنی. نام یک کلاس را برای همه یکسان بنویس.</p>'+rows.map((p,i)=>`<details><summary>${esc(p.name)} · ${esc(p.handle)} · ${roles[p.kind]}</summary><select id="role${i}">${(founder?['member','manager','teacher','student']:['teacher','student']).map(k=>opt(k,roles[k])).join('')}</select><div id="pairs${i}"></div>${button('add'+i,'+ کلاس و درس')}${button('set'+i,'ذخیرهٔ نقش',true)}</details>`).join('')||'عضوی نیست.'
+ rows.forEach((p,i)=>{
+ let sel=$('role'+i);sel.value=p.kind
+ function add(s=''){let el=document.createElement('div');el.className='r';el.innerHTML='<input placeholder="نام کلاس" maxlength="35"><select>'+Object.keys(courses).map(k=>opt(k,courses[k])).join('')+'</select><button>حذف ردیف</button>';el.children[0].value=s.split(':')[0];el.children[1].value=s.split(':')[1]||'paye';el.lastChild.onclick=()=>el.remove();$('pairs'+i).append(el)}
+ ;(p.rooms?.length?p.rooms:['']).forEach(add);click('add'+i,()=>add())
+ sel.onchange=()=>{$('pairs'+i).hidden=$('add'+i).hidden=!['teacher','student'].includes(sel.value)};sel.onchange()
+ click('set'+i,async()=>{let rooms=[...$('pairs'+i).children].map(el=>el.children[0].value.trim()+':'+el.children[1].value);await rpc('assign',{uid:p.id,kind:sel.value,rooms});await menu();msg('دسترسی ذخیره شد.')})
+ })
+}
+async function chat(){
+ let id=reset('<h3>گفت‌وگوی کلاس</h3><div id="feed"></div>'+(schoolInfo.role==='manager'?'فقط مشاهده':'<div id="quote"></div><input id="chatBody" maxlength="700" placeholder="پیام برای کلاس">'+button('send','ارسال',true)+'<small>سه اخطار در هفت روز، یک هفته محدودیت ارسال دارد.</small>')),parent=null,last=-1,fetching=false
+ async function readFeed(){
+ if(fetching)return;fetching=true;try{
+ let rows=await rpc('feed');if(id!==ver||last===(rows.at(-1)?.id||0))return
+ last=rows.at(-1)?.id||0;let list=$('feed')
+ list.innerHTML=rows.map((z,i)=>`<article class="${z.mine?'mine':''}"><small>${esc(z.name)} · ${date(z.sent)}</small>${z.quote?'<blockquote>'+esc(z.quote)+'</blockquote>':''}<div>${esc(z.body)}</div>${$('chatBody')?button('reply'+i,'پاسخ'):''}</article>`).join('')||'هنوز پیامی نیست.'
+ list.scrollTop=list.scrollHeight
+ if($('chatBody'))rows.forEach((z,i)=>click('reply'+i,()=>{parent=z.id;$('quote').innerHTML='<blockquote>'+esc(z.body)+button('cancelReply','×')+'</blockquote>';click('cancelReply',()=>{parent=null;$('quote').innerHTML=''});$('chatBody').focus()}))
+ }finally{fetching=false}}
+ if($('chatBody')){click('send',async()=>{let body=value('chatBody');if(!body)return;let r=await rpc('send',{body,parent});if(id!==ver)return
+ if(r.mute||r.warning)return msg(r.mute?'محدود تا '+date(r.mute):r.warning>=3?'اخطار سوم، ارسال برای یک هفته بسته شد.':'پیام ارسال نشد. اخطار '+fa(r.warning)+' از ۳')
+ $('chatBody').value='';parent=null;$('quote').innerHTML='';await readFeed()});$('chatBody').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('send').click()}}
+ timer=setInterval(()=>{if(!document.hidden)readFeed().catch(()=>msg('ارتباط چت قطع شد.'))},6000);await readFeed()
+}
+const question=q=>q.img?photo(q.img):'<h3>'+esc(q.stem)+'</h3>'+pic(q.pic)+q.choices.map((a,i)=>'<p>'+fa(i+1)+' · '+esc(a)+'</p>').join('')
+function pic(s){return s&&/^[a-zA-Z0-9+/=]+$/.test(s)?'<img alt="پیوست" src="data:image/webp;base64,'+s+'">':''}
+async function events(){
+ let id=reset('در حال دریافت آزمون‌ها…'),list=await rpc('events');if(ver!==id)return
+ let sync=performance.now(),now=()=>Date.parse(list[0]?.now)+performance.now()-sync
+ v.innerHTML=list.map((e,i)=>`<article><h3>${esc(e.name)}</h3><div>${fa(e.n)} سؤال · ${e.neg?'با':'بدون'} نمره منفی</div><small>${date(e.start)} تا ${date(e.end)} · تهران</small><p id="clock${i}"></p>${button('join'+i,'ورود به آزمون',true)}${button('scores'+i,'نتایج')}<div id="rank${i}"></div></article>`).join('')||'<p>هنوز آزمونی برای این کلاس ثبت نشده.</p>'
+ function tick(){list.forEach((e,i)=>{let wait=Date.parse(e.start)-now(),ended=now()>=Date.parse(e.end),j=$('join'+i),s=$('scores'+i)
+ j.hidden=!student||(ended?!e.attempted:e.done);j.disabled=wait>0;j.textContent=ended?'مرور پاسخ‌ها':e.attempted?'ادامهٔ آزمون':'ورود به آزمون'
+ s.hidden=student&&!ended;s.textContent=ended?'رتبه‌ها و درصدها':'نظارت'
+ $('clock'+i).textContent=ended?'پایان‌یافته':wait>0?'تا شروع '+duration(wait):e.done?'تحویل شد':'در حال برگزاری'
+ })}
+ tick();timer=setInterval(tick,1000)
+ list.forEach((e,i)=>{click('join'+i,()=>play(e));click('scores'+i,async()=>{
+ let draw=async()=>{let a=await rpc('scores',{event:e.id});if(id!==ver)return
+ let rank=0;$('rank'+i).innerHTML=a.map((z,j)=>{if(!j||z.score!==a[j-1].score)rank=j+1;return '<p>'+(z.score==null?'':fa(rank)+' · ')+esc(z.name)+(z.mine?' (شما)':'')+' — '+(z.score==null?fa(z.answered)+' پاسخ · '+(z.done?'تحویل شده':'آخرین فعالیت '+date(z.touched)):fa(z.score)+'٪')+'</p>'}).join('')||'هنوز کسی شرکت نکرده.'}
+ await draw();if(id===ver&&!student&&now()<Date.parse(e.end)){clearInterval(timer);let k=0;timer=setInterval(()=>{tick();if(++k%10===0&&!document.hidden)draw().catch(()=>{})},1000)}
+ })})
+}
+function duration(ms){let n=Math.max(0,Math.ceil(ms/1000));return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(x=>String(x).padStart(2,'0').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d])).join(':')}
+async function play(e,index=0){
+ let id=reset('در حال دریافت سؤال…'),event=e.id,q=await rpc('get',{event,index});if(ver!==id)return
+ let left=Date.parse(e.end)-Date.parse(q.now),sync=performance.now(),done=left<=0
+ v.innerHTML='<div class="row"><b>سؤال '+fa(index+1)+' از '+fa(e.n)+'</b><b id="remain"></b></div>'+question(q)+'<div id="answers">'+[1,2,3,4,0].map(k=>button('a'+k,k?fa(k):'پاک کردن',q.value===k)).join('')+'</div>'+(done?'<article>کلید '+fa(q.a)+' · پاسخ شما '+(q.value?fa(q.value):'نزده')+pic(q.sol)+(q.reason?'<p>'+esc(q.reason)+'</p>':explain(q))+'</article>':'')+'<div class="row">'+(index?button('prevQ','قبلی'):'')+(index+1<e.n?button('nextQ','بعدی',true):'')+(done?button('leaveQ','بازگشت'):button('submitQ','تحویل نهایی'))+'</div>'
+ if(!done){timer=setInterval(()=>{let t=left-performance.now()+sync;if(t<=0){events().catch(()=>msg('آزمون تمام شد.'));return}$('remain').textContent=duration(t)},500)
+ let saving=false;for(let k of [1,2,3,4,0])click('a'+k,async()=>{if(saving)return;saving=true;let bs=[...v.querySelectorAll('button')];bs.forEach(b=>b.disabled=true)
+ try{await rpc('answer',{event,index,value:k});if(ver===id)for(let j of [1,2,3,4,0])$('a'+j).classList.toggle('action',k===j)}finally{saving=false;bs.forEach(b=>b.disabled=false)}})
+ click('submitQ',async()=>{if(confirm('آزمون تحویل داده شود؟')){await rpc('submit',{event});await events()}})}
+ else{$('answers').hidden=true;click('leaveQ',events)}
+ if(index)click('prevQ',()=>play(e,index-1));if(index+1<e.n)click('nextQ',()=>play(e,index+1))
+}
+
+
+function builder(mine=false){
+ let modules=ids.filter(k=>k.split('-')[0]===room.split(':')[1]),module=modules[0],name='آزمون کلاسی',mins=15,n=10,neg=true,starts=null,items=[],pool=[],pins=[],method='mix',source='all',topics=[],day='',time='07:00'
+ let days=Array.from({length:90},(_,i)=>new Date(Date.now()+12600000+i*86400000).toISOString().slice(0,10))
+ function modulePicker(){return '<label>پودمان<select id="module">'+modules.map(k=>opt(k,fa(k.split('-')[1])+' · '+catalog[k][0])).join('')+'</select></label>'}
+ function first(){
+ reset('<h3>۱ از ۳ · مشخصات آزمون</h3>'+modulePicker()+'<label>نام آزمون<input id="nameQ" maxlength="70"></label><div class="r"><label>تعداد سؤال<input type="number" id="nQ" value="'+n+'"></label><label>مدت به دقیقه<input type="number" id="minQ" value="'+mins+'"></label></div><label><input id="negQ" type="checkbox"> نمره منفی</label><div class="r"><label>روز شروع<select id="dayQ">'+opt('','بلافاصله بعد از تأیید')+days.map(d=>opt(d,new Date(d+'T12:00:00+03:30').toLocaleDateString('fa-IR',{weekday:'long',month:'long',day:'numeric'}))).join('')+'</select></label><label id="timeLabel">ساعت تهران<input type="time" id="timeQ"></label></div>'+button('chooseQ','انتخاب سؤال‌ها ←',true))
+ $('nameQ').value=name;$('module').value=module;$('negQ').checked=neg;$('dayQ').value=day;$('timeQ').value=time;$('dayQ').onchange=()=>{$('timeLabel').hidden=!value('dayQ')};$('dayQ').onchange()
+ click('chooseQ',async()=>{if(module!==value('module')){pins=[];topics=[]}module=value('module');name=value('nameQ');mins=+value('minQ');n=+value('nQ');neg=$('negQ').checked;day=value('dayQ');time=value('timeQ');starts=day?day+'T'+time+':00+03:30':null
+ if(!name||!Number.isInteger(n)||n<1||n>40||!Number.isInteger(mins)||mins<1||mins>180)return msg('نام، تعداد ۱ تا ۴۰ و زمان ۱ تا ۱۸۰ دقیقه را بررسی کن.')
+ if(starts&&!(Date.parse(starts)>Date.now()))return msg('زمانی در آینده انتخاب کن.')
+ await second()})
+ }
+ async function file(id){
+ let z=$(id).files[0];if(!z)return ''
+ if(!/\.webp$/i.test(z.name)||z.type!=='image/webp'||z.size>180000)throw Error('تصویر WebP تا ۱۸۰ کیلوبایت مجاز است.')
+ let img=await createImageBitmap(z);img.close()
+ return new Promise((ok,no)=>{let r=new FileReader;r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(z)})
+ }
+ function createQ(){
+ reset('<h3>سؤال جدید · '+esc(catalog[module][0])+'</h3>'+['مبحث','صورت سؤال','گزینه ۱','گزینه ۲','گزینه ۳','گزینه ۴','توضیح پاسخ'].map((l,i)=>'<label>'+l+'<input id="field'+i+'"></label>').join('')+'<label>گزینه صحیح<select id="keyQ">'+[1,2,3,4].map(i=>opt(i,fa(i))).join('')+'</select></label><p>فقط WebP تا ۱۸۰ کیلوبایت · <a target="_blank" rel="noopener noreferrer" href="https://squoosh.app/">تبدیل رایگان با Squoosh</a></p><label>عکس سؤال<input type="file" id="picQ" accept=".webp"></label><label>عکس جواب<input type="file" id="solQ" accept=".webp"></label>'+button('saveQ',mine?'ذخیره':'ذخیره و افزودن به آزمون',true)+button('returnQ','بازگشت'))
+ click('returnQ',second);click('saveQ',async()=>{let data={module,topic:value('field0'),stem:value('field1'),choices:[2,3,4,5].map(k=>value('field'+k)),key:+value('keyQ'),reason:value('field6'),pic:await file('picQ'),sol:await file('solQ')}
+ if(!data.topic||!data.stem||data.choices.some(x=>!x)||new Set(data.choices).size!==4)return msg('مبحث، متن و چهار گزینهٔ متفاوت را کامل کن.')
+ let q=await rpc('new',data);if(!mine){pins.push(q.id);if(method==='random')method='mix';n=Math.max(n,pins.length)}topics=[];source='all';await second()})
+ }
+ async function showQ(el,it){let q=await rpc('image',{module,q:it.id});el.innerHTML=question(q)+'<small>پاسخ درست · '+fa(q.a)+'</small>'}
+ async function second(){
+ let id=reset('در حال بارگیری فهرست…');pool=await rpc('bank',{module});if(id!==ver)return
+ let names=[...new Set(pool.filter(q=>!mine||q.mine).map(q=>q.topic))]
+ v.innerHTML=(mine?'<h3>سؤال‌های من</h3>'+modulePicker():'<h3>۲ از ۳ · انتخاب '+fa(n)+' سؤال</h3><div class="r"><label>روش<select id="methodQ">'+opt('mix','ترکیبی')+opt('random','تصادفی')+opt('manual','دستی')+'</select></label><label>منبع<select id="sourceQ">'+opt('all','همه')+opt('base','بانک سؤال')+opt('mine','سؤال‌های من')+'</select></label></div><small id="hintQ"></small>')+button('newQ','＋ سؤال جدید')+'<details open><summary>فیلتر مبحث</summary><div id="tagsQ">'+button('clearQ','همه')+names.map((t,i)=>button('topic'+i,t)).join('')+'</div></details><div id="pinsQ"></div><div id="qList"></div>'+(mine?'':'<div class="sticky"><b id="totQ"></b><div>'+button('priorQ','قبلی')+button('reviewQ','پیش‌نمایش',true)+'</div></div>')
+ click('newQ',createQ)
+ function filtered(){return pool.filter(q=>(mine?q.mine:source==='all'||q.mine===(source==='mine'))&&(!topics.length||topics.includes(q.topic)))}
+ function tally(){
+ if(mine)return
+ let chosen=method==='random'?[]:pins
+ $('totQ').textContent=fa(filtered().length)+' نتیجه · '+fa(chosen.length)+' دستی از '+fa(n)
+ $('hintQ').textContent=method==='mix'?'انتخاب‌های دستی ثابت‌اند. بقیه از نتایج فیلتر به‌صورت تصادفی پر می‌شوند.':method==='manual'?'همهٔ سؤال‌ها را علامت بزن.':'از مباحث فیلترشده به صورت متوازن انتخاب می‌شود.'
+ $('pinsQ').innerHTML=chosen.length?'<details><summary>انتخاب‌های ثابت</summary>'+chosen.map((k,i)=>button('del'+i,'× '+pool.find(q=>q.id===k).label)).join('')+'</details>':''
+ chosen.forEach((k,i)=>click('del'+i,()=>{pins=pins.filter(t=>t!==k);drawPool()}))
+ }
+ function drawPool(){
+ names.forEach((t,i)=>$('topic'+i).classList.toggle('active',topics.includes(t)));$('clearQ').classList.toggle('active',!topics.length)
+ let arr=filtered();$('qList').innerHTML=arr.map((q,i)=>'<article>'+(!mine&&method!=='random'?'<label><input type="checkbox" id="pin'+i+'" '+(pins.includes(q.id)?'checked':'')+'> انتخاب</label>':'')+'<small>'+esc(q.topic)+(q.mine?' · سؤال من':'')+'</small><details id="see'+i+'"><summary>'+fa(i+1)+' · '+esc(q.label)+'</summary><div></div></details></article>').join('')||'<p>سؤالی پیدا نشد.</p>'
+ arr.forEach((q,i)=>{let el=$('see'+i);el.ontoggle=safe(async()=>{if(el.open&&!el.lastChild.innerHTML)await showQ(el.lastChild,q)})
+ if($('pin'+i))$('pin'+i).onchange=ev=>{pins=ev.target.checked?pins.concat(q.id):pins.filter(k=>k!==q.id);tally()}})
+ tally()}
+ names.forEach((t,i)=>click('topic'+i,()=>{topics=topics.includes(t)?topics.filter(x=>x!==t):topics.concat(t);drawPool()}));click('clearQ',()=>{topics=[];drawPool()})
+ if(mine){$('module').value=module;$('module').onchange=safe(async()=>{module=value('module');topics=[];await second()})}
+ else{
+ $('methodQ').value=method;$('sourceQ').value=source;$('methodQ').onchange=$('sourceQ').onchange=()=>{method=value('methodQ');source=value('sourceQ');drawPool()}
+ click('priorQ',first);click('reviewQ',async()=>{
+ items=method==='random'?[]:pins.slice();let rest=filtered().filter(q=>!items.includes(q.id))
+ if(items.length>n||items.length+rest.length<n||method==='manual'&&items.length!==n)return msg('تعداد انتخاب‌ها یا محدودهٔ فیلتر را بررسی کن.')
+ let by=new Map(pool.map(q=>[q.id,q.topic]))
+ while(items.length<n){let freq=t=>items.filter(k=>by.get(k)===t).length,min=Math.min(...rest.map(q=>freq(q.topic))),opts=rest.filter(q=>freq(q.topic)===min),q=opts[Math.floor(Math.random()*opts.length)];items.push(q.id);rest=rest.filter(x=>x!==q)}
+ await reviewSheet()})}
+ drawPool()
+ }
+ async function reviewSheet(){
+ let id=reset('<h3>۳ از ۳ · بازبینی نهایی</h3><article>'+esc(name)+' · '+esc(roomName(room))+' · '+esc(catalog[module][0])+'<p>'+fa(n)+' سؤال · '+fa(mins)+' دقیقه · '+(neg?'با':'بدون')+' نمره منفی</p>'+(starts?date(starts)+' به وقت تهران':'شروع بلافاصله پس از تأیید')+'</article>'+button('editQ','ویرایش انتخاب‌ها')+items.map((_,i)=>'<article>سؤال '+fa(i+1)+'<div id="view'+i+'">در حال بارگیری…</div></article>').join('')+button('publishQ','تأیید و انتشار در کلاس',true))
+ $('publishQ').disabled=true;click('editQ',second)
+ for(let i=0;i<items.length;i+=4){if(ver!==id)return;await Promise.all(items.slice(i,i+4).map((k,j)=>showQ($('view'+(i+j)),{id:k})))}
+ if(ver!==id)return
+ $('publishQ').disabled=false;click('publishQ',async()=>{await rpc('publish',{name,module,items,starts,mins,neg});await events();msg('آزمون برای کلاس منتشر شد.')})
+ }
+ return mine?second():first()
+}
+})()
