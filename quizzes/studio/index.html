@@ -156,4 +156,24 @@ html.night{color-scheme:dark;background:#0a1726}
 #schoolView .azActions:not(:has(>button:not([hidden]),>span:not([hidden]))){display:none}
 #schoolView .talk #quote blockquote{white-space:pre-wrap;overflow-wrap:anywhere}
 .night #schoolView .talk #chatBody{color:var(--ink)}
-</style><script src="academy-18.js"></script></body></html>
+#schoolView .azCard{cursor:pointer}#schoolView .azCard:hover,#schoolView .azCard:focus-within{border-color:#13aa98;box-shadow:0 6px 21px #00796b16}
+.board19{display:grid;grid-template-columns:100%;gap:16px}
+#bStats,.btPod{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#bStats>div,.btPod>div{border:1px solid var(--edge);background:var(--paper);border-radius:17px;padding:16px}
+#bStats>div{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;align-items:center;color:var(--muted)}
+#bStats svg.i,.btUser>span{width:42px;height:42px;border-radius:14px;background:var(--mint);color:var(--accent);padding:10px;grid-row:span 2}
+#bStats>div:nth-child(even) svg{background:var(--lav);color:var(--purple)}
+#bStats strong{font-size:21px;color:var(--ink);line-height:1.35}
+.btPod{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-top:8px}
+.btPod>div{background:linear-gradient(135deg,var(--soft),var(--paper));border-top:3px solid #8da6ba;text-align:center}
+.btPod>div:first-child{background:linear-gradient(135deg,#efb42d24,var(--paper));border-top-color:#e4a129}
+.btPod>div[data-r="3"]{border-top-color:#bb805a}
+.btPod svg{color:#d69819;fill:#ffd470}.btPod strong{display:block;font-size:18px;margin:6px auto}
+.btPod bdi,.btRow strong,.btTrack b{font-weight:bold;color:var(--accent)}
+.btBar,.btRow,.btUser,.btFlag{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.btBar{padding-bottom:12px}.btBar h3{margin-inline-end:auto}.btBar input,.btBar select{width:auto;max-width:100%}
+.btRow{border-top:1px solid var(--edge);padding:16px 5px}.self19{background:var(--soft)}.btUser{flex:1 1 170px;flex-wrap:nowrap}
+.btUser>span{display:grid;place-content:center;flex:none;font-weight:bold}.btUser small{display:block}.btTrack{flex:1 1 165px;max-width:300px}
+.btFlag{font-size:13px;border-radius:10px;background:var(--soft);color:var(--muted);gap:6px;padding:6px 10px}
+.btWarn{background:#ffefd6;color:#894408}.btFlag svg.i{width:16px}#bTop:empty{display:none}
+@media(max-width:750px){#bStats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#bStats>div{padding:10px;gap:4px 8px;font-size:12px}#bStats svg.i{width:30px;height:30px;padding:6px}#bStats strong{font-size:17px}.btRow{gap:8px}.btTrack,.btUser{flex-basis:100%;max-width:none}.btFlag{font-size:12px;padding:5px}.btBar input{width:100%}.btPod{grid-template-columns:1fr}.btPod>div{display:flex;align-items:center;gap:7px;padding:9px;flex-wrap:wrap}.btPod strong{font-size:14px}.board19>.between button{font-size:12px;padding:6px 9px}}</style><script src="academy-19.js"></script></body></html>
