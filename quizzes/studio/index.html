@@ -91,4 +91,69 @@ html.night{color-scheme:dark;background:#0a1726}
 <section class="card"><div class="row"><b id="status"></b><button id="end">پایان آزمون</button></div><div id="grid"></div></section></main>
 <main hidden id="reports"></main>
 <dialog id="pop"><button id="closePast">بستن ×</button><div id="past"></div></dialog>
-</div></div></div><button hidden id="hist">کارنامه</button><dialog id="serviceDialog" aria-labelledby="serviceTitle" aria-describedby="serviceNote" dir="rtl"><svg width="66" height="66" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#dcf5ef"/><path d="M47 16a13 13 0 0 0-17 16L15 47a4 4 0 1 0 6 6l15-15a13 13 0 0 0 16-17l-9 9-7-7z" fill="none" stroke="#007971" stroke-width="3" stroke-linejoin="round"/></svg><h1 id="serviceTitle">سایت در حال تعمیرات است</h1><p id="serviceNote">لطفاً به فاندر پیام دهید.</p><div class="serviceButtons"><button id="serviceRetry" class="main">بررسی دوباره</button><button id="serviceExit">خروج از حساب</button></div></dialog><script src="academy-17.js"></script></body></html>
+</div></div></div><button hidden id="hist">کارنامه</button><dialog id="serviceDialog" aria-labelledby="serviceTitle" aria-describedby="serviceNote" dir="rtl"><svg width="66" height="66" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#dcf5ef"/><path d="M47 16a13 13 0 0 0-17 16L15 47a4 4 0 1 0 6 6l15-15a13 13 0 0 0 16-17l-9 9-7-7z" fill="none" stroke="#007971" stroke-width="3" stroke-linejoin="round"/></svg><h1 id="serviceTitle">سایت در حال تعمیرات است</h1><p id="serviceNote">لطفاً به فاندر پیام دهید.</p><div class="serviceButtons"><button id="serviceRetry" class="main">بررسی دوباره</button><button id="serviceExit">خروج از حساب</button></div></dialog><style>#schoolBox{--paper:#fff;--soft:#eff6f8;--accent:#006f68;--ink:#18334a;--mint:#def7ef;--purple:#644ac4;--lav:#f1eeff;gap:14px}
+.night #schoolBox{--paper:#14293e;--soft:#1d374d;--accent:#72e6d2;--ink:#edf7ff;--mint:#164642;--purple:#c4b7ff;--lav:#333453}
+#schoolMsg:empty,#schoolNav:empty,.azResults:empty,.bubbleActions:empty{display:none}
+#schoolNav label:has(#room){display:flex;align-items:center;gap:16px;margin:0;font-weight:bold}
+#schoolNav #room{margin:0;width:min(360px,65%);font-weight:normal}
+#workTitle{display:flex;align-items:center;gap:10px}#workTitle:before{content:"";width:5px;height:24px;background:linear-gradient(#08c5ab,#00778b);border-radius:8px}
+#schoolView .card,#schoolView>article,#schoolView>details,.talk{box-shadow:0 5px 18px #183a5608;border-radius:18px}
+#schoolView .card>h3:first-child,#schoolView .card>h2:first-child{color:var(--accent);margin-bottom:8px}
+#schoolView>details[open]>summary{border-bottom:1px solid var(--edge);padding-bottom:10px;margin-bottom:12px}
+#schoolView .azHead{display:flex;align-items:center;gap:12px;background:radial-gradient(ellipse at 4% 135%,#108b84,transparent 57%),linear-gradient(110deg,#134758,#112c45);color:#fff;padding:17px 22px;border-radius:18px;flex-wrap:wrap}
+.azHead b{font-size:17px}.azHead small{display:block;color:#c7e8ec}.azHead svg.i{width:44px;height:44px;background:#ffffff18;padding:10px;border-radius:15px;color:#79f2d8}
+#azStats,#chatCount{margin-inline-start:auto;display:flex;flex-wrap:wrap;gap:8px;font-size:13px}
+#azStats span,#chatCount{border-radius:10px;padding:5px 12px;background:#ffffff15;color:#fff}
+#schoolView .azCal{display:flex;align-items:center;gap:6px;overflow:auto;padding:10px 0;white-space:nowrap;color:var(--muted)}
+#schoolView .azCal button{flex:none;margin:0;font-size:13px;padding:5px 12px}
+#schoolView article.azCard{--tone:var(--purple);--wash:var(--lav);background:var(--paper);padding:0;overflow:hidden;margin:14px 0;scroll-margin:90px}
+#schoolView article[data-phase="1"]{--tone:var(--accent);--wash:var(--mint);border-color:#12ac965c}
+#schoolView article[data-phase="2"]{--tone:var(--muted);--wash:var(--soft)}
+.azLine{display:flex;align-items:center;gap:18px;padding:20px 22px}
+.azDate{background:var(--wash);color:var(--tone);border-radius:16px;min-width:74px;padding:10px;text-align:center;font-size:13px;font-weight:bold}
+.azDate strong{font-size:26px;display:block;line-height:1.35}
+.azInfo{flex:1;min-width:0}.azInfo h3{font-size:18px}.azInfo small{font-size:13px}
+.azTags,.azActions,.writeLine,.bubbleInfo,.bubbleActions,.readOnly{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.azTags{margin-top:7px}.azTags span{background:var(--soft);color:var(--ink);font-size:12px;border-radius:7px;padding:2px 9px}
+.azState{min-width:164px;text-align:center;max-width:35%;font-size:14px;font-variant-numeric:tabular-nums}
+.azState b{display:inline-flex;align-items:center;gap:7px;background:var(--wash);color:var(--tone);border-radius:30px;font-size:13px;padding:3px 12px}
+.azState b:before{content:"";background:currentColor;width:7px;height:7px;border-radius:50%}
+.azState div{margin-top:5px}#schoolView .azState progress{height:7px}
+.azActions,.azResults,.readOnly{padding:11px 22px;border-top:1px solid var(--edge)}
+#schoolView .azActions button,#schoolView .writeLine button{margin:0;font-size:13px;padding:7px 14px}
+#schoolView .azActions button[id^=scores]{background:var(--mint);border-color:transparent;color:var(--accent)}
+#schoolView .azActions span:not([hidden]){display:contents}
+#schoolView .azActions button[id^=stop],#feed .bubbleActions button[id^=remove]{color:#cb5360}
+.azActions:not(:has(button:not([hidden]),span:not([hidden]))){display:none}
+.azResults p{padding:9px;border-bottom:1px solid var(--edge);color:var(--ink)}
+.azEmpty{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);padding:32px}
+.talk{overflow:hidden;border:1px solid var(--edge);background:var(--paper);position:relative}
+#schoolView .talk .azHead{border-radius:0}
+#schoolView #feed{height:clamp(265px,49vh,680px);max-height:none;overflow-y:auto;padding:15px 22px;overscroll-behavior:contain;background:radial-gradient(#769bb222 1px,transparent 1px) 0 0/18px 18px,var(--soft)}
+.talkDay{margin:8px auto 16px;width:max-content;background:var(--paper);padding:3px 14px;border-radius:20px;font-size:12px;color:var(--muted)}
+#schoolView #feed article{background:var(--paper);width:fit-content;min-width:min(180px,90%);max-width:72%;white-space:normal;padding:10px 15px;border-radius:16px 4px 16px 16px;margin:9px 0;box-shadow:0 2px 6px #16324c07;color:var(--ink)}
+#schoolView #feed article.mine{background:var(--mint);margin-right:auto;border-radius:4px 16px 16px 16px;border-color:#0bb8a42b}
+.talkText{white-space:pre-wrap;margin:4px 0;font-size:15px}
+.bubbleInfo{justify-content:space-between;font-size:13px;color:var(--accent)}.bubbleInfo time{font-size:11px;color:var(--muted)}
+.talk blockquote{border-inline-start:3px solid var(--accent);padding:5px 10px;margin:6px 0;border-radius:6px;background:#668ba319;max-height:105px;overflow:auto;font-size:13px}
+#schoolView .bubbleActions button{background:none;border:none;padding:2px;margin:0;font-size:12px;color:var(--accent)}
+.composer{padding:12px 18px;border-top:1px solid var(--edge)}.writeLine{flex-wrap:nowrap}
+#schoolView #chatBody{flex:1;min-width:0;max-height:140px;resize:vertical;background:var(--soft);padding:10px 12px}
+#schoolView #send{height:48px;color:white;background:#007d73;border:0}
+#schoolView #toLatest{display:flex;margin:5px auto;background:var(--mint);color:var(--accent)}
+#attachPreview{max-height:220px;overflow:auto}#schoolView #cancelReply{float:left;padding:0 9px}
+@media(max-width:760px){.azLine{flex-wrap:wrap;gap:10px;padding:14px}.azState{max-width:none;width:100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}.azState div{margin:0}.azInfo h3{font-size:16px}.azDate{min-width:53px;padding:6px}.azTags{gap:4px}.azTags span{font-size:11px;padding:2px 5px}.azActions,.azResults,.composer,#schoolView #feed,#schoolView .azHead{padding:11px}.azActions{gap:5px}#schoolView .azActions button{padding:6px 9px;font-size:12px}#schoolView #feed article{max-width:92%}#azStats{margin:0;width:100%;gap:4px}#azStats span,#chatCount{font-size:11px;padding:4px 8px}#schoolView #send{padding:6px 10px}#send svg{display:none}}
+[hidden]{display:none!important}
+#schoolBox:has(.azCard){container-type:inline-size}
+@container(min-width:1080px){
+#schoolView:has(>.azCard~.azCard){display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+#schoolView:has(>.azCard~.azCard)>:is(.azCal,.azHead,.azCard:has(.azResults:not(:empty))){grid-column:1/-1}
+#schoolView:has(>.azCard~.azCard) .azCard{margin:0}
+#schoolView:has(>.azCard~.azCard) .azLine{padding:17px;gap:12px}
+#schoolView:has(>.azCard~.azCard) .azState{min-width:142px}
+#schoolView:has(>.azCard~.azCard) .azTags span{padding:2px 6px}
+}
+#schoolView .azActions:not(:has(>button:not([hidden]),>span:not([hidden]))){display:none}
+#schoolView .talk #quote blockquote{white-space:pre-wrap;overflow-wrap:anywhere}
+.night #schoolView .talk #chatBody{color:var(--ink)}
+</style><script src="academy-18.js"></script></body></html>
