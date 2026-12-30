@@ -201,4 +201,106 @@ html.night #brandBar #themeSwitch{color:#ffe8a6;background:#243c51;border-color:
 #askArea20{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--soft);border:1px solid var(--edge);padding:12px 18px;border-radius:16px}
 #askArea20 label{display:flex;align-items:center;gap:10px;margin:0}#askArea20 select{width:auto;margin:0}
 #askArea20 small{flex:1 1 200px}
-</style><script src="academy-20.js"></script></body></html>
+#mobileShade,#quickNav{display:none}
+@media(max-width:840px){
+ html{scroll-padding-block:72px 100px;-webkit-text-size-adjust:100%}
+ body{font-size:14px;--surface:#fff;--active:#007368;--wash21:#dff7ef;--bottom:env(safe-area-inset-bottom,0px);overflow-wrap:anywhere}
+ .night body{--surface:#102438;--active:#74efd6;--wash21:#164640}
+ :is(button,input:not([type=radio],[type=checkbox]),select){min-height:44px}
+ input:not([type=checkbox],[type=radio]),select,textarea{font-size:16px;max-width:100%;min-width:0}
+ :is(.grid,.stack,.row,.between,.flex,.actions,.columns,.answers,.r,.stats,.azHead,.two,.steps)>*{min-width:0;max-width:100%}
+ .row,.actions,.between{gap:8px;flex-wrap:wrap}
+ :is(.grid,.stack,.columns,.stats){gap:12px}
+ #publicHome{padding:12px 14px 32px}
+ #publicHome main{padding:6px 0}
+ #publicHome .hero{margin-bottom:12px}
+ #publicHome .card{padding:15px}
+ #publicHome .card h2{font-size:18px;margin:0}
+ #publicHome .card p{margin:6px 0 10px;font-size:13px;line-height:1.8}
+ #publicHome .welcome small{display:none}
+ #publicHome .hero .desc h1{font-size:18px}
+ .hero{padding:16px}
+ .hero>svg{left:0;top:2px;width:32%;height:100px}
+ .hero .desc :is(p,h1){max-width:68%}
+ .hero .actions button{flex:1 1 auto}
+ #brandBar{position:sticky;top:0;z-index:6;padding:7px 14px;box-shadow:0 3px 14px #0e385609}
+ #menuToggle{align-items:center;gap:8px;background:var(--wash21);color:var(--active);border:0}
+ #menuToggle:before{content:"";width:17px;height:2px;background:currentColor;box-shadow:0 5px,0 -5px}
+ #brandBar .flex{gap:6px}#brandBar #themeSwitch{padding:6px 10px}
+ #side.open{width:min(86vw,326px);box-shadow:-8px 0 50px #00132440;padding:0 12px calc(16px + var(--bottom));overscroll-behavior:contain;z-index:12}
+ #sideBrand{position:sticky;top:0;background:inherit;z-index:1;padding:12px 4px;border-bottom:1px solid #ffffff21;margin-bottom:10px}
+ #side #hideNav{margin-inline-start:auto;background:#ffffff12;justify-content:center;font-size:23px;width:44px;height:44px;padding:0}
+ #side.open~#mobileShade{display:block;position:fixed;inset:0;background:#061e34a8;z-index:11}
+ body:has(#academy:not([hidden]) #side.open){overflow:hidden}
+ #quickNav:not(:empty){display:flex;position:fixed;inset:auto 0 0;z-index:5;gap:2px;padding:6px 6px calc(6px + var(--bottom));background:var(--surface);border-top:1px solid var(--edge);box-shadow:0 -6px 26px #12334f0d}
+ #quickNav button{flex:1;flex-direction:column;gap:3px;padding:6px 0;background:transparent;color:var(--muted);font-size:11px;line-height:1.55;border:none}
+ #quickNav button[aria-current]{color:var(--active);background:var(--wash21)}
+ #academy:has(#play:not([hidden]),.talk,.dock,.sticky,input:focus,textarea:focus,select:focus) #quickNav{display:none}
+ .dashboardBody{padding:12px 13px calc(94px + var(--bottom))}
+ #workTitle{font-size:18px;margin:0}
+ #accountTag{max-width:44%;font-size:12px;color:var(--muted)}
+ #schoolNav label{display:flex;align-items:center;gap:10px;font-size:13px}
+ #schoolNav #room{flex:1;margin:0;width:0}
+ #schoolView :is(.card,article:not(.azCard),details){padding:12px}
+ #schoolView .azHead{gap:8px;padding:12px}
+ #schoolView .azHead b{font-size:15px}
+ #schoolView .azHead>div:first-of-type{flex:1}
+ #schoolView .azHead #azStats{flex:1 0 100%;gap:5px}
+ #azStats span{flex:auto;text-align:center;padding:6px 3px}
+ #schoolView .azActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:10px}
+ #schoolView .azActions button{font-size:13px;padding:6px 3px}
+ #schoolView .azActions>button:only-of-type{grid-column:1/-1}
+ #schoolView .azActions:has(>button[id^=join][hidden]):has(>button[id^=scores][hidden]){display:none}
+ #schoolView .azState{justify-content:space-between}
+ #schoolView .azState progress{width:100%}
+ #schoolView .azCal{scrollbar-width:thin}
+ #schoolView .talk #feed{height:clamp(240px,calc(100dvh - 335px),690px);padding:10px}
+ #schoolView .talk .composer{padding:10px}
+ #schoolView .talk .writeLine{gap:7px}
+ #schoolView #send{padding:8px 11px}
+ #schoolView .talk #feed article{padding:9px 12px}
+ #schoolView .bubbleActions button{min-height:36px}
+ #academy:has(.talk) .dashboardBody{padding-bottom:calc(14px + var(--bottom))}
+ #academy:has(#play:not([hidden])) #brandBar{position:static}
+ #play .bar{position:sticky;top:0;background:var(--surface);padding:6px;z-index:3;border-radius:12px}
+ #play #time{font-variant-numeric:tabular-nums;color:var(--active)}
+ #sheet{padding:10px}
+ #sheet .photo{overflow:auto}
+ #sheet .sticky,.dock{padding:8px 6px calc(8px + var(--bottom));z-index:2}
+ #grid button{min-width:42px}
+ #counts>*{flex:1;padding-inline:6px}
+ dialog{max-width:calc(100vw - 18px);max-height:90dvh;padding:14px}
+ #schoolView table,#reports table,pre{display:block;max-width:100%;overflow:auto}
+}
+@media(max-width:480px){
+ #today{display:none}
+ #publicHome .hero{padding:12px}
+ #publicHome .hero h1{margin:0}
+ #publicHome .hero p{font-size:12px}
+ #publicHome .hero .tag{font-size:10px}
+ #passLogin .captchaRow{display:flex;gap:8px}
+ #passLogin .captchaRow label{flex-basis:100%}
+ #challenge{width:min(58%,208px)}
+ #reloadCode{padding:6px;font-size:12px;flex:1}
+ #schoolView .azLine{display:grid;grid-template-columns:54px minmax(0,1fr);padding:12px;gap:10px}
+ #schoolView .azState{grid-column:1/-1;border-top:1px solid var(--edge);padding-top:10px}
+ #schoolView .azInfo h3{margin:0}
+ #schoolView .azTags span{font-size:11px}
+ #schoolView .stat{flex-wrap:wrap}
+ #schoolView .steps button{line-height:1.6}
+ #askArea20 label{flex-wrap:wrap;width:100%}
+ #askArea20 select{width:100%}
+}
+@media(max-width:840px){
+ #publicHome .hero{min-height:124px}
+ #academy:has(.talk) .dashboardBody>.between:first-child{display:none}
+ #schoolView .talk{display:flex;flex-direction:column;height:calc(100dvh - 155px - var(--bottom));min-height:360px}
+ #schoolView .talk #feed{flex:1;height:auto;min-height:110px}
+ #schoolView .talk .composer{max-height:48%;overflow:auto}
+ #schoolView .talk .composer small{font-size:11px}
+ #sheet .answers{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #sheet .row:has(#next){display:grid;grid-template-columns:1fr auto 1fr;gap:6px}
+ #sheet .row #next{grid-column:3;margin:0}
+ #sheet .row:has(#next) button{font-size:13px;padding-inline:5px}
+}
+</style><script src="academy-20.js"></script><script src="mobile-21.js"></script></body></html>
