@@ -27,20 +27,29 @@ html.night{color-scheme:dark;background:#0a1726}
 .night .bad{background-color:#54263b!important;color:#ffc3d5!important}
 .night .sidebar{background:#0a1422}.night .hero .desc,.night .card .ico{background:transparent}
 @media(max-width:640px){#schoolView .stack{gap:12px}#schoolView .stat{padding:10px}#schoolView button{max-width:100%;white-space:normal}#today{display:none}#themeSwitch{font-size:12px}}
+#regAlert:not([hidden]),#memberForm .fieldError,#loginMsg.loginError{background:#ffefed!important;color:#971625!important;font-weight:900!important;font-size:1.04rem;line-height:1.9;border-radius:12px;padding:10px 14px;display:block;margin:7px 0;overflow-wrap:anywhere}
+#regAlert{border:2px solid #ca3340;scroll-margin-block:110px}
+#memberForm input[aria-invalid=true]{border:2px solid #d02b3d!important;box-shadow:0 0 0 3px #d02b3d24;scroll-margin-block:155px}
+#serviceDialog{box-sizing:border-box;width:min(92vw,720px);border:1px solid #94ccc6;background:#fff!important;padding:clamp(20px,5vw,55px);text-align:center;line-height:1.7;color:#10273d!important}
+#serviceDialog::backdrop{background:#081d2ef5}
+#serviceDialog h1{font-size:clamp(1.7rem,5vw,2.85rem);line-height:1.65;color:#10273d!important;margin:14px 0}
+#serviceDialog p{font-size:clamp(1.15rem,4vw,1.65rem);color:#006e68!important;font-weight:900;margin:0 0 26px}
+#serviceDialog .serviceButtons{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+#serviceDialog button{font-weight:bold;min-height:48px}
 </style><body>
 <div id="publicHome"><div class="between"><div id="brand" class="brand flex"></div><button hidden id="logout">خروج</button></div><main id="mount"><div id="cover"></div>
 <div class="grid">
 <section class="card welcome"><small>حساب گوگل</small><h2>ثبت‌نام یا ورود با گوگل</h2><p>اگر دعوت‌نامه نگرفتی، اینجا با گوگل ثبت‌نام کن. اگر قبلاً با گوگل وارد شدی از همون حساب استفاده کن.</p>
-<button id="google" type="button" disabled>ورود با Google</button><p id="googleNote" role="status">در حال بررسی ورود گوگل…</p>
+<button id="google" type="button" disabled>ادامه با گوگل</button><p id="googleNote" role="status">در حال بررسی ورود گوگل…</p>
 </section>
 <form class="card authBox" id="passLogin"><h2>ورود با رمز عبور</h2><p id="manualHint">رمز موقت داری؟ همین‌جا شمارهٔ همراه و رمز موقت رو وارد کن. برای تکمیل حساب نیازی به ورود با گوگل نیست.</p>
 <label>نام کاربری، موبایل یا ایمیل تأییدشده<input name="username" dir="ltr" autocomplete="username" required maxlength="254" id="ident" autocapitalize="off"></label>
 <label>رمز عبور<input type="password" dir="ltr" autocomplete="current-password" id="pass" required maxlength="256"></label>
 <div class="row captchaRow"><label>کد تصویر<input id="digits" autocomplete="off" dir="ltr" required maxlength="6" minlength="6" inputmode="numeric"></label><img hidden id="challenge" width="208" height="64" alt="کد شش رقمی"><button type="button" id="reloadCode" aria-label="تصویر جدید">↻ تصویر جدید</button></div>
-<p role="status" id="loginMsg"></p><button class="main" id="passBtn" disabled>ورود</button>
+<p role="status" id="loginMsg"></p><button class="main" id="passBtn" disabled>ورود به حساب</button>
 <p>برای حساب دستی از شماره یا نام کاربری و رمز شخصی استفاده کن.</p></form></div>
 </main>
-<main id="mailRequired" hidden><section class="card authBox"><h2>تأیید جیمیل</h2><p>فاندر برای این حساب درخواست تأیید داده. لینک داخل جیمیل رو باز کن و در همون صفحه با شماره یا نام کاربری و رمز شخصی وارد شو. اگر لینک نرسیده یا آدرس اشتباهه، با فاندر تماس بگیر.</p><button id="leaveRequired">بازگشت به ورود</button></section></main><main id="register" hidden><form id="memberForm" class="card authBox"><small>آخرین قدم برای ورود</small><h2>تکمیل حساب کاربری</h2>
+<main id="mailRequired" hidden><section class="card authBox"><h2>تأیید جیمیل</h2><p>فاندر برای این حساب درخواست تأیید داده. لینک داخل جیمیل رو باز کن و در همون صفحه با شماره یا نام کاربری و رمز شخصی وارد شو. اگر لینک نرسیده یا آدرس اشتباهه، با فاندر تماس بگیر.</p><button id="leaveRequired">بازگشت به ورود</button></section></main><main id="register" hidden><form id="memberForm" class="card authBox"><small>مرحلهٔ آخر ثبت‌نام</small><h2>تکمیل حساب کاربری</h2><div id="regAlert" role="alert" tabindex="-1" hidden></div>
 <section id="manualFields" hidden><label>جیمیل<input type="email" autocomplete="email" id="manualMail" dir="ltr" maxlength="74" placeholder="name@gmail.com"></label><p>جیمیل فعلاً فقط ثبت می‌شه. اگر فاندر درخواست تأیید بده، لینک به همین آدرس ارسال می‌شه. برای این مرحله ۱۵ دقیقه فرصت داری.</p></section><label>نام کاربری یکتا<input id="handle" autocomplete="username" dir="ltr" required minlength="3" maxlength="24" pattern="[a-zA-Z][a-zA-Z0-9_]{2,23}" autocapitalize="off"></label>
 <span>۳ تا ۲۴ کاراکتر، شروع با حرف انگلیسی، سپس حروف انگلیسی، عدد یا زیرخط</span>
 <label>نام مستعار<input id="alias" autocomplete="nickname" minlength="2" maxlength="40" required></label>
@@ -49,7 +58,7 @@ html.night{color-scheme:dark;background:#0a1726}
 <label>رمز عبور جدید<input type="password" dir="ltr" id="pw1" autocomplete="new-password" minlength="10" maxlength="72" required></label>
 <span>حداقل ۱۰ کاراکتر و حداکثر ۷۲ بایت</span>
 <label>تکرار رمز عبور<input type="password" dir="ltr" id="pw2" autocomplete="new-password" required maxlength="72"></label>
-<button hidden type="button" id="manualBack">بازگشت به ورود</button><p id="regMsg" role="status"></p><button class="main" id="saveMember">ذخیره و ورود به آزمون</button>
+<button hidden type="button" id="manualBack">بازگشت به صفحهٔ ورود</button><p id="regMsg" role="status"></p><button class="main" id="saveMember">تکمیل ثبت‌نام</button>
 </form></main>
 </div>
 <dialog id="directory"><div class="row"><h2>مدیریت کاربران</h2><button id="closeDir">بستن ×</button></div>
@@ -82,4 +91,4 @@ html.night{color-scheme:dark;background:#0a1726}
 <section class="card"><div class="row"><b id="status"></b><button id="end">پایان آزمون</button></div><div id="grid"></div></section></main>
 <main hidden id="reports"></main>
 <dialog id="pop"><button id="closePast">بستن ×</button><div id="past"></div></dialog>
-</div></div></div><button hidden id="hist">کارنامه</button><script src="academy-15.js"></script></body></html>
+</div></div></div><button hidden id="hist">کارنامه</button><dialog id="serviceDialog" aria-labelledby="serviceTitle" aria-describedby="serviceNote" dir="rtl"><svg width="66" height="66" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#dcf5ef"/><path d="M47 16a13 13 0 0 0-17 16L15 47a4 4 0 1 0 6 6l15-15a13 13 0 0 0 16-17l-9 9-7-7z" fill="none" stroke="#007971" stroke-width="3" stroke-linejoin="round"/></svg><h1 id="serviceTitle">سایت در حال تعمیرات است</h1><p id="serviceNote">لطفاً به فاندر پیام دهید.</p><div class="serviceButtons"><button id="serviceRetry" class="main">بررسی دوباره</button><button id="serviceExit">خروج از حساب</button></div></dialog><script src="academy-16.js"></script></body></html>
