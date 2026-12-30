@@ -303,4 +303,102 @@ html.night #brandBar #themeSwitch{color:#ffe8a6;background:#243c51;border-color:
  #sheet .row #next{grid-column:3;margin:0}
  #sheet .row:has(#next) button{font-size:13px;padding-inline:5px}
 }
+
+/* Studio spacing: keep outer gutters, card insets and control gaps distinct. */
+body{
+ --page-pad:clamp(24px,3vw,48px);
+ --panel-pad:clamp(18px,1.7vw,24px);
+ --section-gap:20px;
+ --control-gap:12px;
+}
+#publicHome{padding:clamp(18px,3vh,32px) var(--page-pad) 40px}
+#publicHome>.between{margin:0 0 16px}
+#publicHome main{padding:0}
+#publicHome .hero{margin-bottom:var(--section-gap);padding:var(--panel-pad) var(--page-pad)}
+#publicHome #mount>.grid{align-items:start;gap:var(--section-gap)}
+#publicHome .card{padding:var(--panel-pad)}
+#publicHome .card h2{margin:0 0 6px}
+#publicHome .card p{margin:0;line-height:1.85}
+#publicHome .card p:empty{display:none}
+#publicHome .authBox>label{margin:14px 0 0}
+#publicHome label>input{margin-top:6px;padding:10px 12px}
+#publicHome .captchaRow{border:0;padding:0;margin:14px 0 0;gap:10px}
+#publicHome :is(#loginMsg,#regMsg):not(:empty){margin-top:10px}
+#publicHome .authBox .main,#publicHome #google{margin:18px 0 0}
+#publicHome #googleNote:not(:empty),#publicHome #passBtn+p{margin-top:12px}
+#brandBar{padding:12px var(--page-pad)}
+.dashboardBody{padding:20px var(--page-pad) 56px;gap:var(--section-gap)}
+.dashboardBody>.row:first-child{padding:0 0 12px}
+#schoolBox,#schoolView>.stack,#schoolView .grid,#setup .columns{gap:var(--section-gap)}
+#schoolView .card:not(.stat),#setup .card,#reports .card,#play .card,.dashboardBody #schoolView:has(.steps){padding:var(--panel-pad)}
+#schoolView .quick{gap:var(--control-gap)}
+#schoolView .quick>button{margin:0;padding:10px 14px}
+#schoolView .quick>h2:first-child{margin:0}
+#schoolView .card>.row:first-child,#play .card>.row:first-child{padding-top:0}
+#schoolView .card>.row:last-child{padding-bottom:0}
+#schoolView .card>.title{margin-bottom:var(--control-gap)}
+#schoolView .card>.title button{margin:0}
+#schoolView .azHead{padding:16px var(--panel-pad)}
+#schoolView .azCal{padding:14px 0 0;gap:8px}
+#schoolView article.azCard{margin:16px 0 0}
+#schoolView .azLine{padding:18px var(--panel-pad)}
+#schoolView .azInfo h3{margin:0 0 4px}
+#schoolView .azTags{margin-top:8px}
+#schoolView .azActions,#schoolView .azResults{padding:12px var(--panel-pad);gap:8px}
+#schoolView .azActions button{margin:0}
+#schoolView .composer{padding:12px var(--panel-pad)}
+#schoolView .composer>small{display:block;margin-top:6px}
+#schoolView .steps{gap:8px;margin-bottom:16px}
+.dashboardBody #schoolView:has(.steps)>h3{margin:16px 0 12px}
+#schoolView .r>label{margin-block:0}
+#schoolView .r{gap:14px;margin-block:12px}
+#schoolView label>input[type=checkbox],#setup label>input[type=checkbox]{display:inline-block;margin:0;vertical-align:middle;flex:none}
+#schoolView label:not(.module)>input[type=checkbox],#setup label:not(.module)>input[type=checkbox]{margin-inline-end:6px}
+#sheet .row{padding-block:12px;margin:0}
+#sheet .answers{gap:10px;margin-top:14px}
+#sheet .answers button{min-height:46px}
+#sheet .row:has(#next){margin-bottom:12px}
+#play #grid{margin-top:12px;gap:8px}
+#play .bar{padding-block:8px}
+#play #progress{display:block;margin:10px 0 14px}
+@media(min-width:841px){
+ #side .brand{padding:4px 10px 20px}
+ #side #navBtns{gap:4px}
+ #side #navBtns button{padding:10px 12px;gap:12px}
+ #schoolView .azCard:has(.azResults:empty):last-child{margin-bottom:0}
+}
+@media(max-width:840px){
+ body{--page-pad:clamp(14px,4vw,24px);--panel-pad:clamp(14px,4vw,20px);--section-gap:14px;--control-gap:10px}
+ #publicHome{padding-top:12px}
+ #publicHome>.between{margin-bottom:12px}
+ #publicHome .hero{padding:14px var(--panel-pad)}
+ #publicHome .hero p{margin:4px 0 10px}
+ #publicHome .authBox>label,#publicHome .captchaRow{margin-top:12px}
+ #publicHome .authBox .main,#publicHome #google{margin-top:14px}
+ #brandBar{padding:8px var(--page-pad)}
+ .dashboardBody{padding:16px var(--page-pad) calc(92px + var(--bottom))}
+ .dashboardBody>.row:first-child{padding-bottom:10px}
+ #schoolNav label:has(#room){gap:10px}
+ #schoolView .stats{gap:10px}
+ #schoolView .stat{padding:12px;gap:8px}
+ #schoolView .azHead,#schoolView .azLine{padding:14px var(--panel-pad)}
+ #schoolView .azCal{padding-top:12px}
+ #schoolView article.azCard{margin-top:12px}
+ #schoolView .azActions{padding:12px;gap:8px}
+ #schoolView .azActions button{padding:8px 4px}
+ #schoolView .r{gap:12px}
+ #schoolView .talk .composer{padding:10px 12px}
+ #schoolView .talk #feed{padding:12px}
+ #schoolView .talk #feed article{margin-block:8px;padding:10px 12px}
+ #schoolView .talk{height:calc(100dvh - 160px - var(--bottom))}
+ #play .bar{padding:6px 8px}
+ #sheet .answers{gap:8px}
+ #sheet .row:has(#next){gap:8px}
+}
+@media(max-width:359px){
+ body{--page-pad:12px;--panel-pad:12px;--section-gap:12px}
+ #schoolView .azActions{gap:6px;padding:10px}
+ #schoolView .azActions button{font-size:12px}
+ #schoolView .stat{padding:10px}
+}
 </style><script src="academy-20.js"></script><script src="mobile-21.js"></script></body></html>
