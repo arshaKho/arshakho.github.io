@@ -267,3 +267,55 @@ html:not([data-type28=base]) #publicHome #mount :is(label,p,input){font-size:var
 #study30 .week30 span{border-radius:7px 7px 2px 2px;background:linear-gradient(#23bba2,#08766f);width:min(70%,44px)}
 #study30 .week30 small{font-size:12px;line-height:1.6;text-align:center}
 #study30 #week30{margin-top:12px}
+
+:root{--lines31:1.95}
+html[data-spacing31=compact]{--lines31:1.65}
+html[data-spacing31=wide]{--lines31:2.35}
+#academy :is(#sheet,#schoolView,#reports) .qt24 p,#academy :is(#sheet,#schoolView) .choices24 button,#appearance28 p,#academy p.reason31{line-height:var(--lines31)}
+#academy .reason31{background:var(--paper27);padding:12px 16px;border:1px solid var(--edge27);border-inline-start:4px solid #d67370;border-radius:14px;white-space:pre-line;overflow-wrap:anywhere}
+#academy .reason31.correct31{background:var(--mint27);border-inline-start-color:var(--accent27)}
+#academy .reason31.correct31 b{color:var(--accent27)}
+#academy #jump31{min-height:44px;margin:0;background:var(--mint27);color:var(--accent27);border:0;padding:6px 12px}
+dialog.lens31{background:var(--paper27);color:var(--text27);overflow:hidden;border:1px solid var(--edge27);border-radius:18px}
+dialog.lens31>div:last-child{direction:ltr;touch-action:none;overscroll-behavior:contain;user-select:none;max-height:calc(85dvh - 82px);background:#fff}
+dialog.lens31 .actions{display:flex;gap:6px;justify-content:center;align-items:center}
+dialog.lens31 .actions button{margin:0;padding:6px 10px;min-width:44px;min-height:44px;font-size:15px}
+dialog.lens31 img{margin:0;display:block;width:100%;height:auto}
+dialog.map27.personal31 .filters27{grid-template-columns:repeat(3,minmax(0,1fr))}
+dialog.map27 .cells27{overscroll-behavior:contain}
+dialog.map27 .cells27 button[aria-current=step]{outline-offset:-3px}
+@media(max-width:700px){
+ #academy #play .bar{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;text-align:center}
+ #academy #play .bar button{margin:0;font-size:13px;min-height:44px;padding:6px 10px}
+ #academy #play #num{font-size:14px}
+ #academy #play #jump31{grid-column:1/-1;min-height:40px}
+ #academy #sheet .row:has(#next){position:sticky;bottom:0;z-index:2;background:var(--paper27);box-shadow:0 -6px 15px #12324b0e;padding:8px 0 calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--edge27)}
+ #academy #sheet .row:has(#next) button{min-height:46px;white-space:normal;margin:0}
+ #academy :is(#schoolView,#sheet) .choices24 button{scroll-margin-block:145px 90px}
+ #academy #reports .row:has(#rev){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #academy #reports .row:has(#rev) button{min-height:48px;margin:0;padding:6px}
+ #academy #reports #rev{grid-column:1/-1}
+ dialog.ui26.map27{margin:auto 0 0;inset:0;width:100%;box-sizing:border-box;max-width:100%;max-height:88dvh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 14px calc(14px + env(safe-area-inset-bottom))}
+ dialog.map27 .cells27{grid-template-columns:repeat(auto-fit,minmax(46px,1fr));max-height:35dvh}
+ dialog.map27 footer{display:flex;gap:10px}
+ dialog.map27 footer button{flex:1;min-height:48px}
+ dialog.map27 h2{font-size:18px;margin:0 0 8px}
+ dialog.map27 p{margin:6px 0}
+ dialog.map27.personal31 .filters27 button{font-size:13px}
+ dialog.map27 .ok26:disabled{opacity:.5}
+}
+@media(max-height:550px){#academy #play .bar,#academy #sheet .row:has(#next){position:static}}
+
+#mistakes31{scroll-margin-block-start:80px}
+#mistakes31 .filter31{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;margin-block:14px}
+#mistakes31 select{min-width:0;width:100%;font-size:16px}
+#mistakes31 :is(.between,.pager31),#summary31{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+#mistakes31 button{min-height:44px;margin:0}
+#summary31{background:var(--mint27);color:var(--accent27);padding:12px;border-radius:14px}
+#mistList31 article{padding:15px 0;border:0;border-bottom:1px solid var(--edge27);margin:0;background:none;box-shadow:none}
+#mistList31 h3{margin:4px 0;font-size:16px}
+#mistList31 .between span{font-size:13px}
+#mistList31 .due31{color:var(--brown27);background:var(--amber27);padding:5px 9px;border-radius:8px}
+#mistakes31 .pager31{margin-top:14px}
+#mistakes31 .pager31[hidden]{display:none}
+@media(max-width:500px){#summary31 button{width:100%}#mistakes31 .pager31 button{font-size:13px;padding:6px}}
