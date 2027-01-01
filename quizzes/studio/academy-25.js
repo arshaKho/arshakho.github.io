@@ -294,6 +294,10 @@ function prompt24(q,full=false){
  return '<section class="qt24"><p>'+esc(q.stem)+'</p>'+(q.pic?'<div class="photo"><img alt="شکل سؤال" src="data:image/webp;base64,'+q.pic+'"></div>':'')+(full?q.choices.map((a,i)=>'<p>'+fa(i+1)+' · <bdi>'+esc(a)+'</bdi></p>').join(''):'')+'</section>'
 }
 function choice24(q,n){return typed24(q)?'\u2068'+q.choices[n-1]+'\u2069':'گزینهٔ '+fa(n)}
+function answerLabel29(q,n,mark=''){
+ const prefix=typed24(q)?'<span class="num29">'+fa(n)+'</span>':''
+ return prefix+'<span>'+mark+esc(choice24(q,n))+'</span>'
+}
 function photo(s){return typeof s==='string' && /^[A-Za-z0-9+/]+=*$/.test(s)?'<div class="photo"><img alt="تصویر آزمون یا مرجع" src="'+data(s)+'"></div>':'تصویر در دسترس نیست'}
 function explain(x){
  const summary=x.y?'<p>'+esc(x.y)+'</p>':'';
@@ -339,7 +343,7 @@ async function draw(known){
  const x=known||await api({op:'get',id:S.id,i});if(token!==seq)return;
  if(x.a||review||x.expired)delete S.pending;S.a[i]=S.pending??x.value;save();grid();if(x.expired){busy=false;return finish(true)}
  spentFrom=Date.now();const a=S.a[i],show=review||S.mode==='learn'&&!!x.a;
- el.innerHTML='<div class="row wrap"><span>'+mod(k)+' · '+esc(x.src)+' · سؤال '+esc(x.num)+'</span><button id="flag" class="flag">'+(S.flags[i]?'★ نشان‌دار':'☆ نشان کردن')+'</button></div>'+prompt24(x)+'<div class="answers'+(typed24(x)?' choices24':'')+'">'+[1,2,3,4].map(v=>'<button class="'+(show?v===x.a?'good':v===a?'bad':'':v===a?'on':'')+'" '+(show?'disabled':'')+'>'+(show&&v===x.a?'✓ ':v===a?'● ':'')+esc(choice24(x,v))+'</button>').join('')+'</div><div class="row"><button id="prev" '+(!ix?'disabled':'')+'>قبلی</button>'+(show?'':'<button id="clear" class="link">پاک کردن</button>')+'<button class="main" id="next">'+(ix===view.length-1?(review?'کارنامه':'پایان آزمون'):'بعدی ←')+'</button></div>'+(!show&&S.mode==='learn'?'<button id="checkChoice" disabled>بررسی پاسخ</button>':'')+(show?'<h2 class="'+(a===x.a?'good':'bad')+'">'+(a===x.a?'درست':a?'غلط':'سفید')+' · پاسخ '+fa(x.a)+'</h2><small>'+esc(x.h)+'</small>'+explain(x)+(x.sol&&x.literalQuote?.trim()&&x.analysis?.length===4?'<details><summary>پاسخنامهٔ منبع</summary>'+photo(x.sol)+'</details>':'')+(x.b&&x.literalQuote?.trim()&&x.analysis?.length===4?'<details id="ref"><summary>مرور کتاب · صفحهٔ '+fa(x.b)+'</summary><p>'+esc(x.literalQuote)+'</p><div></div></details>':''):'');
+ el.innerHTML='<div class="row wrap"><span>'+mod(k)+' · '+esc(x.src)+' · سؤال '+esc(x.num)+'</span><button id="flag" class="flag">'+(S.flags[i]?'★ نشان‌دار':'☆ نشان کردن')+'</button></div>'+prompt24(x)+'<div class="answers'+(typed24(x)?' choices24':'')+'">'+[1,2,3,4].map(v=>'<button class="'+(show?v===x.a?'good':v===a?'bad':'':v===a?'on':'')+'" '+(show?'disabled':'')+'>'+answerLabel29(x,v,show&&v===x.a?'✓ ':v===a?'● ':'')+'</button>').join('')+'</div><div class="row"><button id="prev" '+(!ix?'disabled':'')+'>قبلی</button>'+(show?'':'<button id="clear" class="link">پاک کردن</button>')+'<button class="main" id="next">'+(ix===view.length-1?(review?'کارنامه':'پایان آزمون'):'بعدی ←')+'</button></div>'+(!show&&S.mode==='learn'?'<button id="checkChoice" disabled>بررسی پاسخ</button>':'')+(show?'<h2 class="'+(a===x.a?'good':'bad')+'">'+(a===x.a?'درست':a?'غلط':'سفید')+' · پاسخ '+fa(x.a)+'</h2><small>'+esc(x.h)+'</small>'+explain(x)+(x.sol&&x.literalQuote?.trim()&&x.analysis?.length===4?'<details><summary>پاسخنامهٔ منبع</summary>'+photo(x.sol)+'</details>':'')+(x.b&&x.literalQuote?.trim()&&x.analysis?.length===4?'<details id="ref"><summary>مرور کتاب · صفحهٔ '+fa(x.b)+'</summary><p>'+esc(x.literalQuote)+'</p><div></div></details>':''):'');
  if(!review){examTools28(el.querySelector('.row'));el.dataset.start28=performance.now()}
  if($('ref'))$('ref').ontoggle=async function(){if(!this.open)return;let box=this.lastChild;try{box.innerHTML=photo((await api({op:'book',id:S.id,i})).img)}catch{box.textContent='صفحه دریافت نشد. دوباره باز کن.'}};
  el.insertAdjacentHTML('beforeend','<button id="flagIssue">گزارش خطای سؤال</button>');$('flagIssue').onclick=()=>fileIssue({attempt:S.id,index:i})
@@ -350,16 +354,17 @@ async function draw(known){
   S.a[i]=S.pending=v;save();
   el.querySelectorAll('.answers button').forEach((b,n)=>{
     b.classList.toggle('on',n+1===v);b.setAttribute('aria-pressed',String(n+1===v));
-    b.textContent=(v===n+1?'● ':'')+choice24(x,n+1)
+    b.innerHTML=answerLabel29(x,n+1,v===n+1?'● ':'')
   });
   if($('checkChoice'))$('checkChoice').disabled=!v;
+  if($('clear'))$('clear').disabled=!v;
   grid()
  }
  if($('checkChoice')){
   $('checkChoice').disabled=!a;
   $('checkChoice').onclick=()=>moveAfterSave(result=>draw(result))
  }
-  el.querySelectorAll('.answers button').forEach((b,n)=>b.onclick=()=>answer(n+1));if($('clear'))$('clear').onclick=()=>answer(0);
+  el.querySelectorAll('.answers button').forEach((b,n)=>{if(!show)b.setAttribute('aria-pressed',String(a===n+1));b.onclick=()=>answer(n+1)});if($('clear')){$('clear').disabled=!a;$('clear').onclick=()=>answer(0)}
  $('prev').onclick=()=>go(view[ix-1]);$('next').onclick=()=>ix+1<view.length?go(view[ix+1]):$('end').click()
  }catch{if(token===seq){el.innerHTML='سؤال بارگیری نشد. <button id="retry">تلاش مجدد</button>';$('retry').onclick=()=>draw()}}
 }
@@ -1842,29 +1847,34 @@ function answered27(q,event){
  return ids
 }
 function drawMap27(e,index,ids,flags,review,jump){
- const pending=new Set(pending27(e.id).map(([,z])=>z.index))
+ let pending=new Set(),category=0
  const dlg=document.createElement('dialog')
  dlg.className='ui26 map27'
  dlg.setAttribute('aria-label','مرور سؤال‌ها')
  const count=Object.values(flags).filter(Boolean).length
- dlg.innerHTML='<h2>'+(review?'بازبینی قبل از تحویل':'نقشهٔ سؤال‌ها')+'</h2><p>'+fa(ids.size)+' پاسخ · '+fa(e.n-ids.size)+' نزده · '+fa(count)+' شک‌دار</p><div class="filters27"><button>همه</button><button>نزده</button><button>★ شک‌دار</button></div><div class="cells27"></div><small>✓ پاسخ داده‌ای · ★ شک‌دار · … در صف ارسال</small><footer><button>بازگشت</button>'+(review?'<button class="ok26">تحویل نهایی</button>':'')+'</footer>'
+ dlg.innerHTML='<h2>'+(review?'بازبینی قبل از تحویل':'نقشهٔ سؤال‌ها')+'</h2><p>'+fa(ids.size)+' پاسخ · '+fa(e.n-ids.size)+' نزده · '+fa(count)+' شک‌دار</p><div class="filters27"><button>همه</button><button>نزده</button><button>★ شک‌دار</button><button>در صف</button></div><div class="cells27"></div><small>✓ پاسخ داده‌ای · ★ شک‌دار · … در صف ارسال</small><footer><button>بازگشت</button>'+(review?'<button class="ok26">تحویل نهایی</button>':'')+'</footer>'
  document.body.append(dlg)
  const grid=dlg.querySelector('.cells27'),filters=[...dlg.querySelectorAll('.filters27 button')]
  function show(f){
+  category=f
+  pending=new Set(pending27(e.id).map(([,z])=>z.index))
+  filters[3].textContent='در صف · '+fa(pending.size)
   filters.forEach((b,j)=>b.setAttribute('aria-pressed',j===f))
   grid.replaceChildren()
   for(let i=0;i<e.n;i++){
    const a=ids.has(i)
-   if(f===1&&a||f===2&&!flags[i])continue
+   if(f===1&&a||f===2&&!flags[i]||f===3&&!pending.has(i))continue
    const b=document.createElement('button')
    b.textContent=fa(i+1)+(pending.has(i)?' …':a?' ✓':'')+(flags[i]?' ★':'')
-   b.className=(a?'filled27 ':'')+(flags[i]?'flag27 ':'')+(i===index?'here27':'')
+   if(i===index)b.setAttribute('aria-current','step')
+   b.className=(pending.has(i)?'waiting29 ':'')+(a?'filled27 ':'')+(flags[i]?'flag27 ':'')+(i===index?'here27':'')
    b.setAttribute('aria-label','سؤال '+fa(i+1)+(a?' پاسخ داده':' نزده')+(flags[i]?' شک‌دار':'')+(pending.has(i)?' در صف':''))
    b.onclick=()=>{dlg.close();if(i!==index)jump(i)}
    grid.append(b)
   }
-  if(!grid.children.length)grid.textContent='سؤالی در این دسته نیست.'
+  if(!grid.children.length)grid.innerHTML='<p role="status">'+['سؤالی وجود ندارد.','همهٔ سؤال‌ها را پاسخ داده‌ای.','سؤال شک‌دار نداری.','پاسخی در صف ارسال نیست.'][f]+'</p>'
  }
+ dlg.sync29=()=>{if(pending.size!==pending27(e.id).length){const pos=grid.scrollTop;show(category);grid.scrollTop=pos}}
  filters.forEach((b,j)=>b.onclick=()=>show(j));show(0)
  dlg.querySelector('footer button').onclick=()=>dlg.close()
  if(review)dlg.querySelector('.ok26').onclick=()=>dlg.close('submit')
@@ -1914,9 +1924,10 @@ async function play(e,index=0,session=null){
  const jump=i=>{if(current())return play(e,i,session)}
  v.innerHTML='<div class="row"><b>سؤال '+fa(index+1)+' از '+fa(e.n)+'</b><b id="remain"></b></div>'+(typed24(q)&&!done?prompt24(q):question(q))+'<div id="answers" class="'+(typed24(q)?'choices24':'')+'">'+[1,2,3,4].map(k=>button('a'+k,k?(typed24(q)?fa(k)+' · '+choice24(q,k):fa(k)):'پاک کردن',Number(q.value)===k)).join('')+'</div>'+(done?'<article>کلید '+fa(q.a)+' · پاسخ شما '+(q.value?fa(q.value):'نزده')+pic(q.sol)+(q.reason?'<p>'+esc(q.reason)+'</p>':explain(q))+'</article>':'')+(done?'':button('a0','پاک کردن پاسخ'))+'<div class="row examNav27">'+(index?button('prevQ','قبلی'):'')+(index+1<e.n?button('nextQ','بعدی',true):'')+(done?button('askTeacher','از معلم بپرس',true)+button('leaveQ','بازگشت'):button('submitQ','بازبینی و تحویل'))+'</div>'
  if(!done){
+ if(typed24(q))for(let k=1;k<=4;k++)$('a'+k).innerHTML=answerLabel29(q,k)
  const flags22=read('flags:'+event,{})
  v.insertAdjacentHTML('afterbegin','<div id="track22"><progress aria-label="پاسخ‌های آزمون" max="'+e.n+'"></progress><small></small>'+button('map27','نقشهٔ سؤال‌ها')+button('mark22',flags22[index]?'★ شک‌دار':'☆ علامت شک')+'</div>')
- v.insertAdjacentHTML('beforeend','<p role="status" id="onlineStatus"></p>')
+ v.querySelector('.examNav27').insertAdjacentHTML('beforebegin','<p role="status" id="onlineStatus"></p>')
  const started28=performance.now()
  examTools28($('track22').nextElementSibling)
  const ids=answered27(q,event)
@@ -1931,6 +1942,9 @@ async function play(e,index=0,session=null){
    $('a'+k).setAttribute('aria-pressed',selected===k)
   }
   const n=pending27(event).length
+  $('a0').disabled=!selected
+  $('onlineStatus').classList.toggle('pending29',!!n||!navigator.onLine)
+  document.querySelector('dialog.map27[open]')?.sync29?.()
   $('onlineStatus').textContent=(navigator.onLine?'':'اتصال قطع است. ')+(n?fa(n)+' پاسخ در صف ارسال · پیش از پایان زمان متصل شو.':session.changes.size?'✓ پاسخ‌ها روی سرور ثبت شدند.':'خروج از صفحه و قطع اتصال ثبت می‌شود.')
  }
  monitor={event,index,repaint};repaint()
@@ -1978,14 +1992,80 @@ function builder(mine=false,draft=null){
  let steps=i=>'<div class="steps">'+['تنظیمات','سؤال‌ها','بازبینی'].map((l,k)=>'<button disabled style="opacity:1" class="'+(k===i?'primary':k<i?'selected':'')+'">'+fa(k+1)+' · '+l+'</button>').join('')+'</div>'
  let modules=ids.filter(k=>k.split('-')[0]===room.split(':')[1]),module=modules[0],name='آزمون کلاسی',mins=15,n=10,neg=true,starts=null,items=[],pool=[],pins=[],method='mix',source='all',topics=[],day='',time='07:00'
  if(draft){module=draft.module;name=draft.name;n=draft.items.length;mins=draft.mins;neg=draft.neg;pins=draft.items.slice();method='manual'}
- let days=Array.from({length:90},(_,i)=>new Date(Date.now()+12600000+i*86400000).toISOString().slice(0,10))
+ const zone29='Asia/Tehran',iso29=t=>new Date(t+12600000).toISOString().slice(0,10)
+ const stamp29=(d,t)=>d+'T'+t+':00+03:30'
+ const label29=t=>new Date(t).toLocaleString('fa-IR',{timeZone:zone29,weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+ function summary29(start,duration){
+  if(!Number.isInteger(duration)||duration<1||duration>180)return 'مدت آزمون باید بین ۱ و ۱۸۰ دقیقه باشد.'
+  if(!start)return 'شروع با تأیید نهایی · '+fa(duration)+' دقیقه فرصت پاسخ‌گویی'
+  return 'شروع · '+label29(start)+'\nپایان · '+label29(Date.parse(start)+duration*60000)
+ }
+ function schedule29(){
+  const nums=n=>Array.from({length:n},(_,i)=>opt(String(i).padStart(2,'0'),fa(i).padStart(2,'۰'))).join('')
+  return `<section id="schedule29" aria-label="زمان برگزاری">
+  <strong>زمان برگزاری</strong> <small>به وقت تهران · ۲۴ ساعته</small>
+  <div class="pair29"><button id="instant29">شروع با انتشار</button><button id="later29">زمان‌بندی</button></div>
+  <div id="picker29" hidden>
+   <div><div class="months29"><button id="prevMonth29" aria-label="ماه قبل">→</button><strong id="month29" aria-live="polite"></strong><button id="nextMonth29" aria-label="ماه بعد">←</button></div>
+   <div id="days29"></div></div>
+   <div><div class="pair29"><button id="today29">امروز</button><button id="tomorrow29">فردا</button></div>
+   <div class="clock29" dir="ltr"><label>ساعت<select id="hour29">${nums(24)}</select></label><span>:</span><label>دقیقه<select id="minute29">${nums(60)}</select></label></div>
+   <div class="pair29">${['07:00','08:30','14:00','18:00'].map((t,i)=>'<button dir="ltr" id="slot29'+i+'">'+t.replace(/\d/g,x=>fa(x))+'</button>').join('')}</div></div>
+  </div><output id="range29" aria-live="polite"></output></section>`
+ }
+ function bind29(){
+  const base=Date.now(),months=new Map(),dates=[]
+  for(let i=0;i<90;i++){
+   const d=iso29(base+i*86400000),noon=new Date(d+'T12:00:00Z')
+   const fmt=o=>noon.toLocaleDateString('fa-IR',{timeZone:zone29,...o})
+   const m=fmt({month:'long',year:'numeric'})
+   if(!months.has(m))months.set(m,[])
+   const item={d,m,weekday:(noon.getUTCDay()+1)%7,num:fmt({day:'numeric'}),full:fmt({day:'numeric',month:'long',weekday:'long',year:'numeric'})}
+   months.get(m).push(item);dates.push(item)
+  }
+  const titles=[...months.keys()]
+  let planned=!!day,choice=dates.find(x=>x.d===day)||dates[1],page=titles.indexOf(choice.m)
+  const setTime=t=>{[$('hour29').value,$('minute29').value]=t.split(':')}
+  setTime(time)
+  function refresh(){
+   day=planned?choice.d:'';time=value('hour29')+':'+value('minute29')
+   starts=day?stamp29(day,time):null
+   const bad=planned&&Date.parse(starts)<=Date.now()
+   $('range29').textContent=bad?'این ساعت گذشته است. ساعت دیگری یا روز بعد را انتخاب کن.':summary29(starts,+value('minQ'))
+   $('range29').classList.toggle('bad29',bad)
+   $('picker29').hidden=!planned
+   const press=(id,on)=>$(id).setAttribute('aria-pressed',String(on))
+   press('instant29',!planned);press('later29',planned)
+   press('today29',choice===dates[0]);press('tomorrow29',choice===dates[1])
+   ;['07:00','08:30','14:00','18:00'].forEach((t,i)=>press('slot29'+i,t===time))
+   return !bad
+  }
+  function pick(x){choice=x;page=titles.indexOf(x.m);render();refresh()}
+  function render(){
+   const group=months.get(titles[page])
+   $('month29').textContent=titles[page]
+   $('prevMonth29').disabled=!page;$('nextMonth29').disabled=page===titles.length-1
+   $('days29').innerHTML=['ش','ی','د','س','چ','پ','ج'].map(w=>'<small>'+w+'</small>').join('')+
+    group.map((x,i)=>`<button id="date29${i}" style="grid-column:${x.weekday+1}" aria-pressed="${choice===x}" aria-label="${x.full}" ${x===dates[0]?'aria-current="date"':''}>${x.num}</button>`).join('')
+   group.forEach((x,i)=>$('date29'+i).onclick=()=>{pick(x);$('date29'+i).focus({preventScroll:true})})
+  }
+  $('prevMonth29').onclick=()=>{page--;render()};$('nextMonth29').onclick=()=>{page++;render()}
+  $('instant29').onclick=()=>{planned=false;refresh()};$('later29').onclick=()=>{planned=true;pick(choice)}
+  $('today29').onclick=()=>pick(dates[0]);$('tomorrow29').onclick=()=>pick(dates[1])
+  ;['07:00','08:30','14:00','18:00'].forEach((t,i)=>$('slot29'+i).onclick=()=>{setTime(t);refresh()})
+  $('hour29').onchange=$('minute29').onchange=$('minQ').oninput=refresh
+  render();refresh();return refresh
+ }
+ let level29="0",budget29=new Map()
  function modulePicker(){return '<label>پودمان<select id="module">'+modules.map(k=>opt(k,fa(k.split('-')[1])+' · '+catalog[k][0])).join('')+'</select></label>'}
  function first(){
- reset(steps(0)+'<h3>مشخصات آزمون</h3>'+modulePicker()+'<label>نام آزمون<input id="nameQ" maxlength="70"></label><div class="r"><label>تعداد سؤال<input type="number" id="nQ" value="'+n+'"></label><label>مدت به دقیقه<input type="number" id="minQ" value="'+mins+'"></label></div><label><input id="negQ" type="checkbox"> نمره منفی</label><div class="r"><label>روز شروع<select id="dayQ">'+opt('','بلافاصله بعد از تأیید')+days.map(d=>opt(d,new Date(d+'T12:00:00+03:30').toLocaleDateString('fa-IR',{weekday:'long',month:'long',day:'numeric'}))).join('')+'</select></label><label id="timeLabel">ساعت تهران<input type="time" id="timeQ"></label></div>'+button('chooseQ','انتخاب سؤال‌ها ←',true))
+ reset(steps(0)+'<h3>مشخصات آزمون</h3>'+modulePicker()+'<label>نام آزمون<input id="nameQ" maxlength="70"></label><div class="r"><label>تعداد سؤال (۱ تا ۴۰)<input type="number" id="nQ" inputmode="numeric" min="1" max="40" value="'+n+'"></label><label>مدت به دقیقه (۱ تا ۱۸۰)<input type="number" id="minQ" inputmode="numeric" min="1" max="180" value="'+mins+'"></label></div><label><input id="negQ" type="checkbox"> نمره منفی</label>'+schedule29()+button('chooseQ','انتخاب سؤال‌ها ←',true))
  if(read('draft:'+room,null)){v.insertAdjacentHTML('afterbegin',button('resumeDraft','ادامهٔ آخرین پیش‌نویس این کلاس'));click('resumeDraft',()=>builder(false,read('draft:'+room,null)))}
- $('nameQ').value=name;$('module').value=module;$('negQ').checked=neg;$('dayQ').value=day;$('timeQ').value=time;$('dayQ').onchange=()=>{$('timeLabel').hidden=!value('dayQ')};$('dayQ').onchange()
- click('chooseQ',async()=>{if(module!==value('module')){pins=[];topics=[]}module=value('module');name=value('nameQ');mins=+value('minQ');n=+value('nQ');neg=$('negQ').checked;day=value('dayQ');time=value('timeQ');starts=day?day+'T'+time+':00+03:30':null
- if(!name||!Number.isInteger(n)||n<1||n>40||!Number.isInteger(mins)||mins<1||mins>180)return msg('نام، تعداد ۱ تا ۴۰ و زمان ۱ تا ۱۸۰ دقیقه را بررسی کن.')
+ $('nameQ').value=name;$('module').value=module;$('negQ').checked=neg;const checkTime=bind29()
+ click('chooseQ',async()=>{if(module!==value('module')){pins=[];topics=[];level29="0";budget29.clear()}module=value('module');name=value('nameQ');mins=+value('minQ');n=+value('nQ');neg=$('negQ').checked;if(!checkTime())return $('range29').scrollIntoView({block:'center'})
+ for(const [key,invalid,hint] of [['nameQ',!name,'نام آزمون را وارد کن.'],['nQ',!Number.isInteger(n)||n<1||n>40,'بین ۱ تا ۴۰ سؤال انتخاب کن.'],['minQ',!Number.isInteger(mins)||mins<1||mins>180,'مدت باید بین ۱ و ۱۸۰ دقیقه باشد.']]){
+ if(invalid){$(key).focus();$(key).setAttribute('aria-invalid','true');$(key).oninput=()=>{$(key).removeAttribute('aria-invalid');msg('');checkTime()};return msg(hint)}
+ }
  if(starts&&!(Date.parse(starts)>Date.now()))return msg('زمانی در آینده انتخاب کن.')
  await second()})
  }
@@ -2005,16 +2085,22 @@ function builder(mine=false,draft=null){
  async function second(){
  let id=reset('در حال بارگیری فهرست…');pool=await rpc('bank',{module})||[];if(id!==ver)return;pins=pins.filter(t=>pool.some(q=>q.id===t))
  let names=[...new Set(pool.filter(q=>!mine||q.mine).map(q=>q.topic))]
- v.innerHTML=(mine?'<h3>سؤال‌های من</h3>'+modulePicker():steps(1)+'<h3>انتخاب '+fa(n)+' سؤال</h3><div class="r"><label>روش<select id="methodQ">'+opt('mix','ترکیبی')+opt('random','تصادفی')+opt('manual','دستی')+'</select></label><label>منبع<select id="sourceQ">'+opt('all','همه')+opt('base','بانک سؤال')+opt('mine','سؤال‌های من')+'</select></label></div><small id="hintQ"></small>')+button('newQ','＋ سؤال جدید')+'<details open><summary>فیلتر مبحث</summary><div id="tagsQ">'+button('clearQ','همه')+names.map((t,i)=>button('topic'+i,t)).join('')+'</div></details><div id="pinsQ"></div><div id="qList"></div>'+(mine?'':'<div class="sticky"><b id="totQ"></b><div>'+button('priorQ','قبلی')+button('reviewQ','پیش‌نمایش',true)+'</div></div>')
+ v.innerHTML=(mine?'<h3>سؤال‌های من</h3>'+modulePicker():steps(1)+'<h3>انتخاب '+fa(n)+' سؤال</h3><div class="r"><label>روش<select id="methodQ">'+opt('mix','ترکیبی')+opt('random','تصادفی')+opt('manual','دستی')+'</select></label><label>منبع<select id="sourceQ">'+opt('all','همه')+opt('base','بانک سؤال')+opt('mine','سؤال‌های من')+'</select></label></div><small id="hintQ"></small>')+button('newQ','＋ سؤال جدید')+'<details open><summary>فیلتر مبحث</summary><div id="tagsQ">'+button('clearQ','همه')+names.map((t,i)=>button('topic'+i,t)).join('')+'</div></details><div id="pinsQ"></div><div id="qList"></div>'+(mine?'':'<div class="sticky"><b id="totQ" role="status"></b><div>'+button('priorQ','قبلی')+button('reviewQ','پیش‌نمایش',true)+'</div></div>')
  click('newQ',createQ)
  if(!mine){
- $('qList').insertAdjacentHTML('beforebegin','<details><summary>بودجه‌بندی دقیق مباحث</summary><p>برای هر مبحث حداقل تعداد دلخواه را بنویس. بقیهٔ آزمون با فیلترهای انتخابی تکمیل می‌شود.</p>'+names.map((t,i)=>'<label>'+esc(t)+'<input type="number" min="0" max="40" value="0" id="budget'+i+'"></label>').join('')+'</details>')
- $('methodQ').parentNode.insertAdjacentHTML('afterend','<label>سختی<select id="difficulty">'+['همه','آسان','متوسط','سخت','خیلی سخت'].map((a,i)=>opt(i,a)).join('')+'</select></label>');$('difficulty').onchange=()=>drawPool()}
+ $('qList').insertAdjacentHTML('beforebegin','<details id="budgetPanel29"><summary>بودجه‌بندی دقیق مباحث</summary><p>برای هر مبحث حداقل تعداد دلخواه را بنویس. بقیهٔ آزمون با فیلترهای انتخابی تکمیل می‌شود.</p>'+names.map((t,i)=>'<label>'+esc(t)+'<input type="number" min="0" max="40" value="0" id="budget'+i+'"></label>').join('')+'</details>')
+ $('methodQ').parentNode.insertAdjacentHTML('afterend','<label>سختی<select id="difficulty">'+['همه','آسان','متوسط','سخت','خیلی سخت'].map((a,i)=>opt(i,a)).join('')+'</select></label>');$('difficulty').value=level29;$('difficulty').onchange=()=>{level29=value('difficulty');drawPool()}
+ names.forEach((t,i)=>{let input=$('budget'+i);input.value=budget29.get(t)??'0';input.oninput=()=>{budget29.set(t,input.value);tally()}})}
  function filtered(){return pool.filter(q=>(mine||!+value('difficulty')||q.difficulty===+value('difficulty'))&&(mine?q.mine:source==='all'||q.mine===(source==='mine'))&&(!topics.length||topics.includes(q.topic)))}
  function tally(){
  if(mine)return
  let chosen=method==='random'?[]:pins
- $('totQ').textContent=fa(filtered().length)+' نتیجه · '+fa(chosen.length)+' دستی از '+fa(n)
+ const available=filtered(),open=n-chosen.length,free=available.filter(q=>!chosen.includes(q.id)).length
+ $('budgetPanel29').hidden=method==='manual'
+ let warn=open<0?'تعداد انتخاب اضافه · '+fa(-open):method==='manual'&&open?'باقی‌مانده · '+fa(open):method!=='manual'&&free<open?'کمبود سؤال · '+fa(open-free):''
+ $('totQ').textContent=fa(available.length)+' نتیجه · '+fa(chosen.length)+' دستی · '+(warn||(open?fa(open)+' تصادفی':'انتخاب کامل'))
+ $('totQ').classList.toggle('bad29',!!warn)
+ $('reviewQ').disabled=!!warn
  $('hintQ').textContent=method==='mix'?'انتخاب‌های دستی ثابت‌اند. بقیه از نتایج فیلتر به‌صورت تصادفی پر می‌شوند.':method==='manual'?'همهٔ سؤال‌ها را علامت بزن.':'از مباحث فیلترشده به صورت متوازن انتخاب می‌شود.'
  $('pinsQ').innerHTML=chosen.length?'<details><summary>انتخاب‌های ثابت</summary>'+chosen.map((k,i)=>button('del'+i,'× '+pool.find(q=>q.id===k).label)).join('')+'</details>':''
  chosen.forEach((k,i)=>click('del'+i,()=>{pins=pins.filter(t=>t!==k);drawPool()}))
@@ -2035,7 +2121,7 @@ function builder(mine=false,draft=null){
  let by=new Map(pool.map(q=>[q.id,q.topic]))
  if(method!=='manual')for(let [z,t] of names.entries()){
  let min=+value('budget'+z),need=Math.max(0,min-items.filter(k=>by.get(k)===t).length),arr=rest.filter(q=>q.topic===t)
- if(!Number.isInteger(min)||min<0||need>arr.length||items.length+need>n)return msg('بودجه یا فیلتر مبحث '+t+' را بررسی کن.')
+ if(!Number.isInteger(min)||min<0||need>arr.length||items.length+need>n){$('budgetPanel29').open=true;$('budget'+z).focus();return msg('بودجه یا فیلتر مبحث '+t+' را بررسی کن.')}
  while(need-->0){let a=arr.splice(Math.floor(Math.random()*arr.length),1)[0];items.push(a.id);rest=rest.filter(q=>q!==a)}
  }
  while(items.length<n){let freq=t=>items.filter(k=>by.get(k)===t).length,min=Math.min(...rest.map(q=>freq(q.topic))),opts=rest.filter(q=>freq(q.topic)===min),q=opts[Math.floor(Math.random()*opts.length)];items.push(q.id);rest=rest.filter(x=>x!==q)}
@@ -2043,12 +2129,21 @@ function builder(mine=false,draft=null){
  drawPool()
  }
  async function reviewSheet(){
- let id=reset(steps(2)+'<h3>بازبینی نهایی</h3><article>'+esc(name)+' · '+esc(roomName(room))+' · '+esc(catalog[module][0])+'<p>'+fa(n)+' سؤال · '+fa(mins)+' دقیقه · '+(neg?'با':'بدون')+' نمره منفی</p>'+(starts?date(starts)+' به وقت تهران':'شروع بلافاصله پس از تأیید')+'</article>'+button('editQ','ویرایش انتخاب‌ها')+items.map((_,i)=>'<article>سؤال '+fa(i+1)+'<div id="view'+i+'">در حال بارگیری…</div></article>').join('')+button('publishQ','تأیید و انتشار در کلاس',true))
+ let id=reset(steps(2)+'<h3>بازبینی نهایی</h3><article>'+esc(name)+' · '+esc(roomName(room))+' · '+esc(catalog[module][0])+'<p>'+fa(n)+' سؤال · '+fa(mins)+' دقیقه · '+(neg?'با':'بدون')+' نمره منفی</p>'+'<div class="reviewTime29">به وقت تهران\n'+summary29(starts,mins)+'</div>'+'</article>'+button('editTime29','ویرایش زمان')+button('editQ','ویرایش انتخاب‌ها')+items.map((_,i)=>'<article>سؤال '+fa(i+1)+'<div id="view'+i+'">در حال بارگیری…</div></article>').join('')+button('publishQ','تأیید و انتشار در کلاس',true))
  v.insertAdjacentHTML('afterbegin',button('saveDraft','ذخیرهٔ پیش‌نویس روی این دستگاه'));click('saveDraft',async()=>{if(await write('draft:'+room,{module,name,mins,neg,items}))msg('برای ادامه از ساخت آزمون وارد شو. زمان را دوباره انتخاب کن.')})
  $('publishQ').disabled=true;click('editQ',second)
+ click('editTime29',()=>{
+  const old=[day,time,starts,mins]
+  reset('<h3>ویرایش زمان · '+esc(name)+'</h3><label>مدت به دقیقه (۱ تا ۱۸۰)<input type="number" id="minQ" min="1" max="180" value="'+mins+'"></label>'+schedule29()+button('applyTime29','ثبت زمان و بازبینی',true)+button('cancelTime29','انصراف'))
+  const validate=bind29()
+  click('cancelTime29',()=>{[day,time,starts,mins]=old;return reviewSheet()})
+  click('applyTime29',()=>{if(!validate())return $('range29').scrollIntoView({block:'center'})
+   let m=+value('minQ');if(!Number.isInteger(m)||m<1||m>180)return $('minQ').focus()
+   mins=m;return reviewSheet()})
+ })
  for(let i=0;i<items.length;i+=4){if(ver!==id)return;await Promise.all(items.slice(i,i+4).map((k,j)=>showQ($('view'+(i+j)),{id:k})))}
  if(ver!==id)return
- $('publishQ').disabled=false;click('publishQ',async()=>{await rpc('publish',{name,module,items,starts,mins,neg});await route('events');msg('آزمون برای کلاس منتشر شد.')})
+ $('publishQ').disabled=false;click('publishQ',async()=>{if(starts&&Date.parse(starts)<=Date.now()){$('editTime29').focus();return msg('زمان شروع گذشته است. زمان آزمون را ویرایش کن.')};await rpc('publish',{name,module,items,starts,mins,neg});await route('events');msg('آزمون برای کلاس منتشر شد.')})
  }
  return mine?second():first()
 }
