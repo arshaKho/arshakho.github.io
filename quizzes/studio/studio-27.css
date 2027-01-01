@@ -319,3 +319,55 @@ dialog.map27 .cells27 button[aria-current=step]{outline-offset:-3px}
 #mistakes31 .pager31{margin-top:14px}
 #mistakes31 .pager31[hidden]{display:none}
 @media(max-width:500px){#summary31 button{width:100%}#mistakes31 .pager31 button{font-size:13px;padding:6px}}
+
+/* Blue and cyan palette from the Arsha homepage */
+:root{--bg28:#edf5ff;--paper27:#fff;--text27:#102749;--sub27:#435e7f;--accent27:#075aba;--mint27:#e2f2ff;--edge27:#d0e1f4;--wash28:#e8f3ff;--grid32:#2274c809;--btn32:linear-gradient(120deg,#076ad5,#1242a3)}
+html.night{--bg28:#040817;--paper27:#09152c;--text27:#edf6ff;--sub27:#a5b8d6;--accent27:#40dcff;--mint27:#0c3156;--edge27:#173761;--wash28:#102442;--grid32:#2b8cff0b;--shadow28:0 8px 28px #01061835}
+html body,html.night body{--teal:var(--accent27);--active:var(--accent27);--surface:var(--paper27);--edge:var(--edge27);--muted:var(--sub27);--wash21:var(--mint27);background:linear-gradient(var(--grid32) 1px,transparent 1px) 0 0/46px 46px,linear-gradient(90deg,var(--grid32) 1px,transparent 1px) 0 0/46px 46px,radial-gradient(ellipse at 75% 0%,#168cff24,transparent 43%),radial-gradient(ellipse at 8% 50%,#168cff10,transparent 38%),var(--bg28);color:var(--text27);min-height:100vh}
+#academy #schoolBox{--paper:var(--paper27);--soft:var(--wash28);--ink:var(--text27);--mint:var(--mint27);--accent:var(--accent27)}
+#academy .sidebar{background:linear-gradient(165deg,#0a2146,#060e20 65%);border-inline-end:1px solid #173761}
+#academy #navBtns button:is(.active,:hover){color:#64e5ff;background:#0d3359;box-shadow:inset -3px 0 #40dcff}
+#academy #sideBrand .ico,#academy .sidebar .ico{color:#40dcff;background:#10375e}
+html #academy #brandBar,#academy #quickNav{background:var(--paper27);border-color:var(--edge27);color:var(--text27)}
+html.night #academy .dashboardBody .card>.row,html.night #academy .dashboardBody .stat>div:not(.ico){background-color:transparent;border-color:var(--edge27)}
+html.night #academy #schoolView details{background-color:transparent}
+html.night #academy :is(.card,.setup,#sheet,#play .bar,.examNav27,.sticky,.dock){background-color:var(--paper27);border-color:var(--edge27)}
+html.night #academy #schoolView .quick32 button,html.night #publicHome #themeSwitch{background-color:#102442;border-color:#22436b;color:#dbedff}
+:is(#academy,#publicHome) button:is(.action,.main,.primary):not(.bad,.good,.danger26),#publicHome #google,#academy .hero .actions button:not(.alt),#academy #schoolView .hero22 button,#appearance28 form>button,#academy #schedule29 button[aria-pressed=true],#academy #pdf23,#academy button[id^=pdfHistory],dialog.ui26 .ok26:not(.danger26){background:var(--btn32)!important;color:#fff!important;border:1px solid #168cff;box-shadow:0 4px 18px #0878ed29}
+#academy #schoolView .hero22,#academy .hero,#publicHome .hero,#study30 .clock30,#schoolView .azHead{background:radial-gradient(ellipse at 16% 24%,#0a4689,transparent 51%),linear-gradient(120deg,#071835,#08142d);border:1px solid #1c4774;color:#edf6ff;box-shadow:0 8px 24px #06193720}
+#academy .hero .alt{background:#07152b;color:#80ecff;border-color:#35d9ff88}
+#academy #schoolView .hero22 h2,#publicHome .hero h1,#academy .hero h1{color:#65e3ff;text-shadow:0 0 25px #168cff66}
+#academy #schoolView .dash32{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;padding:clamp(18px,3vw,34px)}
+#schoolView .dash32 .desc{width:100%;min-width:0}
+#schoolView .dash32 .desc :is(h1,p){max-width:none}
+#schoolView .dash32 .role32{display:inline-flex;padding:3px 13px;border-radius:24px;background:#091a35;color:#bedcff;border:1px solid #23568b;font-size:13px}
+#schoolView .dash32 h1{margin:10px 0 4px}
+#schoolView .dash32 .orbit32{display:grid;place-items:center;width:clamp(90px,12vw,152px);aspect-ratio:1;margin:0 25px;border-radius:50%;border:2px solid #40dcff;background:linear-gradient(140deg,#12489a,#071937);box-shadow:0 0 0 9px #168cff30,0 0 0 22px #168cff16,0 0 40px #0878ed77;color:#89efff}
+#schoolView .dash32 .orbit32 svg{width:50%;height:50%;position:static}
+#schoolView .quick32{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-content:start}
+#schoolView .quick32 h2{grid-column:1/-1}
+#academy #schoolView .quick32 button{border:1px solid var(--edge27);background:var(--wash28);color:var(--text27);padding:10px;min-height:54px;gap:8px;font-size:14px}
+#schoolView .quick32 .i{color:var(--accent27);flex:none}
+#academy #schoolView .quick32 button:hover{border-color:var(--accent27)}
+#study30 :is(.bar30 progress,.clock30 progress){accent-color:#168cff}
+#compare32 .comparison32{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#compare32 .comparison32>div{display:grid;align-content:space-between;gap:6px;padding:14px;background:var(--wash28);border-radius:14px}
+#compare32 b{font-size:20px;color:var(--accent27)}
+#compare32 span{font-size:13px;color:var(--sub27)}
+#study30 #series32{width:auto;max-width:100%;font-size:14px}
+#chart32{display:flex;align-items:stretch;gap:4px;overflow-x:auto;padding:8px 2px;direction:rtl}
+#academy #schoolView #chart32 button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;flex:1 0 42px;gap:6px;margin:0;padding:8px 2px;background:transparent;border:1px solid transparent;color:var(--text27);line-height:1.5}
+#academy #schoolView #chart32 button[aria-pressed=true]{border-color:var(--accent27);background:var(--mint27)}
+#chart32 button span{display:block;width:min(65%,36px);border-radius:7px 7px 2px 2px;background:linear-gradient(#40dcff,#116be7)}
+#chart32 small{white-space:nowrap;font-size:12px}
+#detailDay32{min-height:2em;font-size:14px;color:var(--sub27)}
+@media(max-width:700px){
+ #academy #schoolView .dash32{grid-template-columns:1fr}
+ #schoolView .dash32 .orbit32{display:none}
+ #schoolView .dash32 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #schoolView .dash32 .actions button{min-height:46px;padding:6px}
+ #compare32 .comparison32{grid-template-columns:1fr}
+ #compare32 .comparison32>div{grid-template-columns:minmax(0,1fr) auto auto;align-items:center;padding:10px}
+ #compare32 b{font-size:16px}
+}
+@media(max-width:390px){#schoolView .quick32{grid-template-columns:1fr}}
