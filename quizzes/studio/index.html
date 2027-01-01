@@ -39,15 +39,15 @@ html.night{color-scheme:dark;background:#0a1726}
 </style><body>
 <div id="publicHome"><div class="between"><div id="brand" class="brand flex"></div><button hidden id="logout">خروج</button></div><main id="mount"><div id="cover"></div>
 <div class="grid">
-<section class="card welcome"><small>حساب گوگل</small><h2>ثبت‌نام یا ورود با گوگل</h2><p>اگر دعوت‌نامه نگرفتی، اینجا با گوگل ثبت‌نام کن. اگر قبلاً با گوگل وارد شدی از همون حساب استفاده کن.</p>
+<section class="card welcome"><small>حساب گوگل</small><h2>ثبت‌نام یا ورود با گوگل</h2><p>برای ثبت‌نام یا ورود، حساب گوگلت رو انتخاب کن.</p>
 <button id="google" type="button" disabled>ادامه با گوگل</button><p id="googleNote" role="status">در حال بررسی ورود گوگل…</p>
 </section>
-<form class="card authBox" id="passLogin"><h2>ورود با رمز عبور</h2><p id="manualHint">رمز موقت داری؟ همین‌جا شمارهٔ همراه و رمز موقت رو وارد کن. برای تکمیل حساب نیازی به ورود با گوگل نیست.</p>
+<form class="card authBox" id="passLogin"><h2>ورود با رمز عبور</h2><p id="manualHint">رمز موقت داری؟ با شمارهٔ همراه و همون رمز وارد شو.</p>
 <label>نام کاربری، موبایل یا ایمیل تأییدشده<input name="username" dir="ltr" autocomplete="username" required maxlength="254" id="ident" autocapitalize="off"></label>
-<label>رمز عبور<input type="password" dir="ltr" autocomplete="current-password" id="pass" required maxlength="256"></label>
+<div class="pw27"><label for="pass">رمز عبور</label><button type="button" id="eye27" aria-controls="pass" aria-pressed="false">نمایش رمز</button><input type="password" dir="ltr" autocomplete="current-password" id="pass" required maxlength="256"></div>
 <div class="row captchaRow"><label>کد تصویر<input id="digits" autocomplete="off" dir="ltr" required maxlength="6" minlength="6" inputmode="numeric"></label><img hidden id="challenge" width="208" height="64" alt="کد شش رقمی"><button type="button" id="reloadCode" aria-label="تصویر جدید">↻ تصویر جدید</button></div>
 <p role="status" id="loginMsg"></p><button class="main" id="passBtn" disabled>ورود به حساب</button>
-<p>برای حساب دستی از شماره یا نام کاربری و رمز شخصی استفاده کن.</p></form></div>
+<button type="button" id="help27">رمزت رو فراموش کردی؟</button></form></div>
 </main>
 <main id="mailRequired" hidden><section class="card authBox"><h2>تأیید جیمیل</h2><p>فاندر برای این حساب درخواست تأیید داده. لینک داخل جیمیل رو باز کن و در همون صفحه با شماره یا نام کاربری و رمز شخصی وارد شو. اگر لینک نرسیده یا آدرس اشتباهه، با فاندر تماس بگیر.</p><button id="leaveRequired">بازگشت به ورود</button></section></main><main id="register" hidden><form id="memberForm" class="card authBox"><small>مرحلهٔ آخر ثبت‌نام</small><h2>تکمیل حساب کاربری</h2><div id="regAlert" role="alert" tabindex="-1" hidden></div>
 <section id="manualFields" hidden><label>جیمیل<input type="email" autocomplete="email" id="manualMail" dir="ltr" maxlength="74" placeholder="name@gmail.com"></label><p>جیمیل فعلاً فقط ثبت می‌شه. اگر فاندر درخواست تأیید بده، لینک به همین آدرس ارسال می‌شه. برای این مرحله ۱۵ دقیقه فرصت داری.</p></section><label>نام کاربری یکتا<input id="handle" autocomplete="username" dir="ltr" required minlength="3" maxlength="24" pattern="[a-zA-Z][a-zA-Z0-9_]{2,23}" autocapitalize="off"></label>
@@ -532,4 +532,4 @@ dialog.zoom22{width:min(96vw,1200px);max-width:96vw;padding:12px}
 #pdf23,#schoolView button[id^=pdfHistory]{background:#00756e;color:#fff;border:0;min-height:44px;padding:9px 16px;margin:0}
 #pdf23:disabled,#schoolView button[id^=pdfHistory]:disabled{opacity:.65}
 @media(max-width:530px){#reports .row>.actions:has(#pdf23){width:100%}#pdf23{flex:1}#schoolView button[id^=pdfHistory]{width:100%}}
-.qt24 p,.choices24 button{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2;text-align:right;direction:rtl}.qt24 img{max-width:100%;height:auto}.qt24 p{font-size:1.07rem}#sheet .answers.choices24,#answers.choices24:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.choices24 button{width:100%;height:auto;min-height:48px;padding:12px 16px}#answers.choices24[hidden]{display:none}</style><script src="academy-25.js"></script><script src="mobile-21.js"></script></body></html>
+.qt24 p,.choices24 button{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2;text-align:right;direction:rtl}.qt24 img{max-width:100%;height:auto}.qt24 p{font-size:1.07rem}#sheet .answers.choices24,#answers.choices24:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.choices24 button{width:100%;height:auto;min-height:48px;padding:12px 16px}#answers.choices24[hidden]{display:none}</style><link rel="stylesheet" href="studio-27.css"><script src="academy-25.js?v=27"></script><script src="mobile-21.js?v=27"></script></body></html>

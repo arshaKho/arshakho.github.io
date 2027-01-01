@@ -473,7 +473,7 @@ async function checkProvider(msg=''){
  if(!r.ok)throw Error('HTTP '+r.status)
  const data=await r.json()
  if(data.external?.google===true){
- btn.disabled=false;btn.onclick=startGoogle;note.textContent=msg||'ورود با گوگل برای حساب‌های قبلی هم فعاله.'
+ btn.disabled=false;btn.onclick=startGoogle;note.textContent=msg||''
  
  }else{note.textContent='ورود با گوگل در تنظیمات فعال نیست.';}
  }catch(e){let reason=netReason(e);note.textContent=msg||'بررسی ورود انجام نشد. '+reason;}
@@ -719,7 +719,9 @@ async function newCaptcha(keep=false){
  const img=$('challenge'),note=$('loginMsg')
  $('passBtn').disabled=$('reloadCode').disabled=true;img.hidden=true;$('digits').value='';cid=''
  const prior=keep?note.textContent:''
- note.textContent='در حال دریافت تصویر…'
+ note.classList.toggle('loginError',!!prior)
+ note.textContent=prior||'در حال دریافت تصویر…'
+ img.setAttribute('aria-busy','true')
  try{
  let x,created
  for(let attempt=0;attempt<2;attempt++){
@@ -733,14 +735,19 @@ async function newCaptcha(keep=false){
  cid=x.cid;img.hidden=false;$('passBtn').disabled=false;note.textContent=prior
  capTimer=setTimeout(()=>{if(authBusy||token7||cid!==x.cid)return;cid='';img.hidden=true;$('passBtn').disabled=true;note.textContent='مهلت این تصویر تمام شد. «تصویر جدید» را بزن.'},Math.max(1,created+180000-Date.now()))
  }catch(e){note.textContent=errors[e.message]||errors.network}
- finally{$('reloadCode').disabled=false;authBusy=false}
+ finally{img.removeAttribute('aria-busy');$('reloadCode').disabled=false;authBusy=false}
 }
 window.addEventListener('online',()=>{if(!cid&&!token7&&!authBusy&&$('loginMsg').textContent===errors.network)newCaptcha()})
 $('reloadCode').onclick=()=>newCaptcha();
-$('passLogin').onsubmit=async e=>{
+const pass27=$('pass'),eye27=$('eye27')||document.createElement('button')
+ function mask27(show){pass27.type=show?'text':'password';eye27.textContent=show?'پنهان کردن':'نمایش رمز';eye27.setAttribute('aria-pressed',String(show))}
+ eye27.onclick=()=>mask27(pass27.type==='password')
+ ;($('help27')||document.createElement('button')).onclick=()=>notice26('اگر با گوگل ثبت‌نام کردی، با همان حساب وارد شو. برای حسابی که فاندر ساخته، از فاندر رمز موقت جدید بخواه. رمزت را برای کسی نفرست.')
+ $('passLogin').onsubmit=async e=>{
+ mask27(false)
  e.preventDefault();if(!cid||authBusy)return;
  $('loginMsg').classList.remove('loginError');const code=latin($('digits').value);
- if(!/^\d{6}$/.test(code))return $('loginMsg').textContent='شش رقم تصویر رو وارد کن.';
+ if(!/^\d{6}$/.test(code)){$('loginMsg').classList.add('loginError');$('digits').focus();$('loginMsg').textContent='شش رقم تصویر رو وارد کن.';return}
  $('passBtn').disabled=$('reloadCode').disabled=authBusy=true;$('loginMsg').textContent='در حال ورود…';
  try{
  const x=await gate({op:'login',cid,code,ident:normalize($('ident').value),password:$('pass').value});
@@ -833,7 +840,7 @@ async function initSchool(){schoolInfo=await schoolRPC({op:'me'})}
 const box=$('schoolBox'),v=$('schoolView'),nav=$('schoolNav'),msg=t=>{ $('schoolMsg').textContent=t;if(t)toast22(t,/خطا|نشد|نیست|نداری|نامعتبر|بررسی کن/.test(t)?'warn22':'ok')},roles={founder:'فاندر',manager:'مدیر مدرسه',teacher:'معلم',student:'دانش‌آموز',member:'عضو'}
 let room='',timer,ver=0,teacher,admin,founder,student
 const rpc=(op,p={})=>schoolRPC({op,room,...p}),safe=fn=>async ev=>{let b=ev?.currentTarget;if(b?.tagName==='BUTTON')b.disabled=true;msg('');try{await fn(ev)}catch(e){msg(e.message);window.scrollTo(0,0)}finally{if(b)b.disabled=false}},click=(id,fn)=>$(id).onclick=safe(fn),button=(id,t,primary=false)=>`<button id="${id}" class="${primary?'action':''}">${esc(t)}</button>`,opt=(id,t)=>`<option value="${esc(id).replaceAll('"','&quot;')}">${esc(t)}</option>`,value=id=>$(id).value.trim(),date=t=>new Date(t).toLocaleString('fa-IR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tehran',hourCycle:'h23'}),roomName=s=>s.split(':')[0]+' · '+courses[s.split(':')[1]]
-function reset(html=''){monitor=null;clearInterval(timer);v.innerHTML=html.startsWith('در حال')?'<div class="sk22" role="status" aria-label="در حال دریافت اطلاعات"><i></i><i></i><i></i></div>':html;msg('');window.scrollTo(0,0);return ++ver}
+function reset(html=''){document.querySelector('dialog.map27[open]')?.close();monitor=null;clearInterval(timer);v.innerHTML=html.startsWith('در حال')?'<div class="sk22" role="status" aria-label="در حال دریافت اطلاعات"><i></i><i></i><i></i></div>':html;msg('');window.scrollTo(0,0);return ++ver}
 const paths={home:'M3 10L12 3 21 10V21H15V14H9V21H3Z',users:'M15 21V18Q15 14 9 14T3 18V21M13 7A4 4 0 1 1 5 7A4 4 0 1 1 13 7M17 4Q23 7 17 10M18 14Q22 15 21 21',book:'M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20',exam:'M9 5H5V22H20V5H16M9 3H16V7H9ZM9 12H16M9 17H14',live:'M2 12H7L10 4 14 20 17 12H22',chart:'M4 20V10M10 20V4M16 20V14M22 20V7',chat:'M4 17L3 22 10 19H17Q22 19 22 14V8Q22 3 17 3H7Q2 3 2 8V13Q2 16 4 17M7 9H17M7 13H13',send:'M2 10L22 2 16 22 10 16 18 7 7 13Z',add:'M12 4V20M4 12H20',reset:'M4 10A8.5 8.5 0 1 1 5 17M4 4V10H10',menu:'M3 5H21M3 12H21M3 19H21',teacher:'M1 9L12 3 23 9 12 15ZM5 12V18Q12 23 19 18V12M22 10V17',star:'M6 3H18V22L12 17 6 22Z',arrow:'M20 12H4M10 6L4 12 10 18'}
 const icon=k=>'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 const art=`<svg viewBox="0 0 400 220" fill="none"><defs><linearGradient id="top" x2="1" y2="1"><stop stop-color="#9bf5e2"/><stop offset="1" stop-color="#21bca5"/></linearGradient><linearGradient id="side"><stop stop-color="#224679"/><stop offset="1" stop-color="#132640"/></linearGradient><g id="book"><path d="M92 123L192 90 291 125V149L188 186 92 149Q80 136 92 123" fill="currentColor"/><path d="M188 163L286 129V145L188 180 94 145Q87 137 94 129" fill="#ecf8fb"/><path d="M188 163V180L94 145Q87 137 94 129" fill="#accbda"/><path d="M92 124L192 90 291 125 188 164Z" fill="currentColor"/><path d="M198 165L275 138M198 172L275 145" stroke="#90b5c9"/></g></defs>
@@ -858,6 +865,8 @@ $('academy').addEventListener('click',ev=>{
  let el=ev.target.closest('[data-route]')
  if(!el)return
  let run=()=>route(el.dataset.route).catch(e=>msg(e.message))
+ if(monitor&&el.dataset.route!==active){ask26('از صفحهٔ آزمون خارج می‌شوی؟ زمان آزمون ادامه دارد.').then(ok=>{if(ok)run()});return}
+ if(monitor)return
  if(!$('play').hidden){if(busy)return;moveAfterSave(()=>{seq++;run()})}else run()
 })
 let startPanel=async m=>{
@@ -880,7 +889,9 @@ function configure(){
  $('profileLine').innerHTML='<span class="avatar tone2">'+esc(profileUser.alias[0])+'</span><div>'+esc(profileUser.alias)+'<br><small>'+roles[role]+'</small></div>'
  let keys=menuFor(role)
  $('admin').hidden=true
- $('navBtns').innerHTML=keys.map(k=>action(k)).join('')
+ const links=keys=>keys.map(k=>action(k)).join('')
+ const groups=[['آموزش',['learn','practice','mock','stars','report']],['آزمون‌ها',['events','live','mine','create']],['بانک سؤال',['original','issues']],['مدرسه و کاربران',['classes','people','directory','invite']],['ارتباطات',['chat','bulletin','moderation','telegram']],['سامانه',['control','audit','profile']]]
+ $('navBtns').innerHTML=founder?action('home')+groups.map(([title,items])=>'<details><summary>'+title+'</summary>'+links(items.filter(k=>keys.includes(k)))+'</details>').join(''):links(keys)
  ready=true
 }
 async function menu(){await initSchool();configure();if(navigator.onLine){if(student)void sendPending();void syncPractice22()}clearInterval(watch);await pulse().catch(()=>{});watch=setInterval(()=>pulse().catch(()=>{}),150000);let k=sessionStorage.getItem('returnAcademy');if(!k&&founder&&new URLSearchParams(location.search).get('mini')==='22')k='control';sessionStorage.removeItem('returnAcademy');await route(founder&&['invite','people','directory','classes','moderation','telegram','original','control','audit'].includes(k)?k:'home')}
@@ -890,7 +901,12 @@ function selectRoom(){
 }
 function selectTab(k){
  active=k;$('side').classList.remove('open')
- for(let el of $('navBtns').children)el.classList.toggle('active',el.dataset.route===k)
+ for(let el of $('navBtns').querySelectorAll('[data-route]')){
+  const on=el.dataset.route===k
+  el.classList.toggle('active',on)
+  if(on){el.setAttribute('aria-current','page');if(el.closest('details'))el.closest('details').open=true}
+  else el.removeAttribute('aria-current')
+ }
  $('workTitle').textContent=pages[k][0]
 }
 let monitor=null,newsCache=null,watch
@@ -984,18 +1000,29 @@ async function beginMix(mods,n,minutes,selection){
  S={...opts,...r,n:r.list.length,course:mods[0].split('-')[0],i:0,flags:{},deadline:minutes?r.start+minutes*60000:0};save();openPlay(false)
 }
 async function originalBank(jump22=null){
- const version=reset('<section class="card stack"><h2>بانک اصلی سؤالات</h2><label>درس<select id="bkCourse">'+Object.keys(courses).map(k=>opt(k,courses[k])).join('')+'</select></label><label>پودمان<select id="bkMod"></select></label><label>جست‌وجو در شماره، مبحث، منبع یا سال<input id="bkFind" maxlength="100"></label><label>سؤال<select id="bkList"></select></label><div class="flex">'+button('bkAll','همهٔ سؤال‌های پودمان')+button('bkOpen','نمایش و ویرایش',true)+button('bkNew','سؤال جدید')+button('bkPrev','قبلی')+button('bkNext','بعدی')+'</div><small id="bkCount"></small></section><section id="bkGallery" class="card bk26" hidden></section><section id="bkEdit" class="card stack"></section>')
+ const version=reset('<section class="card stack"><h2>بانک اصلی سؤالات</h2><label>درس<select id="bkCourse">'+Object.keys(courses).map(k=>opt(k,courses[k])).join('')+'</select></label><label>پودمان<select id="bkMod"></select></label><label>جست‌وجو در شماره، مبحث، منبع یا سال<input id="bkFind" maxlength="100"></label><label>سؤال<select id="bkList"></select></label><div class="flex">'+button('bkAll','مرور فهرست پودمان')+button('bkOpen','نمایش و ویرایش',true)+button('bkNew','سؤال جدید')+button('bkPrev','قبلی')+button('bkNext','بعدی')+'</div><small id="bkCount"></small></section><section id="bkGallery" class="card bk26" hidden></section><section id="bkEdit" class="card stack"></section>')
  let seq=0,dirty=false,rows=[],module='',id='',lastCourse='',lastModule=''
  const valid=()=>version===ver
  const leave=async()=>!dirty||await ask26('تغییرات ذخیره نشده است. از ویرایش این سؤال خارج می‌شوی؟')
  async function call(p,retry=true){
- const r=await fetch(server+'/rest/v1/rpc/arsha_bank_edit',{method:'POST',headers:{apikey,Authorization:'Bearer '+token7,'Content-Type':'application/json'},body:JSON.stringify({p:{...p,media25:true}}),signal:AbortSignal.timeout(25000)})
+ const r=await fetch(server+'/rest/v1/rpc/arsha_bank_edit',{method:'POST',headers:{apikey,Authorization:'Bearer '+token7,'Content-Type':'application/json'},body:JSON.stringify({p:{media25:true,...p}}),signal:AbortSignal.timeout(25000)})
  if(r.status===401&&retry){refreshing??=renew().finally(()=>refreshing=null);if(await refreshing)return call(p,false)}
  const x=await r.json()
  if(!r.ok)throw Error(({duplicate:'این تصویر قبلاً در پودمان ثبت شده.',forbidden:'با حساب گوگل فاندر وارد شو.',active:'این سؤال در آزمون باز یا برنامه‌ریزی‌شده است.',analysis:'برای اصلاح کلید یا تحلیل، هر چهار توضیح را کامل کن.',stale:'این سؤال هم‌زمان تغییر کرده. دوباره بازش کن.',image:'تصویر معتبر نیست.',invalid:'مقادیر و طول متن را بررسی کن.'})[x.message]||'درخواست انجام نشد. دوباره تلاش کن.')
  return x
  }
  
+ let matches27=null,search27=0
+ $('bkFind').closest('label').insertAdjacentHTML('afterend','<div class="row">'+button('deep27','جست‌وجو در متن و گزینه‌ها')+button('clear27','پاک کردن فیلترها')+'</div><label>نوع سؤال<select id="kind27"><option value="">همه</option><option value="text">فقط متن</option><option value="pic">متن همراه شکل</option><option value="scan">اسکن</option><option value="missing">تحلیل ناقص</option></select></label><div id="progress27"></div>')
+ click('deep27',async()=>{
+  const term=value('bkFind'),ticket=++search27
+  if(!term){matches27=null;filter();return}
+  const result=await call({op:'list',module,q:term,ux27:true})
+  if(ticket!==search27||!valid())return
+  matches27=new Set(result.map(a=>a.j));filter()
+ })
+ $('kind27').onchange=filter
+ $('clear27').onclick=()=>{search27++;matches27=null;$('bkFind').value='';$('kind27').value='';filter()}
  let browsing=false,page26=0,shown26=[],job26=0,delay26
  const pane=$('bkGallery')
  function hide26(){
@@ -1039,11 +1066,13 @@ async function originalBank(jump22=null){
  click('bkAll',async()=>{
   if(!await leave()||!valid())return
   dirty=false;seq++;$('bkEdit').replaceChildren();$('bkEdit').hidden=true
-  $('bkFind').value='';filter();clearTimeout(delay26);browsing=true;pane.hidden=false;pageView26(0,true)
+  filter();clearTimeout(delay26);browsing=true;pane.hidden=false;pageView26(0,true)
  })
 
  function filter(){
- const q=value('bkFind').toLowerCase().replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)&15)),list=rows.filter((a,i)=>[a.j,i+1,a.num,a.h,a.src].join(' ').toLowerCase().replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)&15)).includes(q))
+ const q=value('bkFind').toLowerCase().replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)&15)),kind=value('kind27'),list=rows.filter((a,i)=>(!kind||(kind==='missing'?!a.complete:kind==='scan'?!a.typed:kind==='pic'?a.figure:a.typed&&!a.figure))&&(matches27?matches27.has(a.j):[a.j,i+1,a.num,a.h,a.src].join(' ').toLowerCase().replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)&15)).includes(q)))
+ const typed=rows.filter(a=>a.typed).length
+ $('progress27').innerHTML='<progress max="'+(rows.length||1)+'" value="'+typed+'"></progress> '+fa(typed)+' از '+fa(rows.length)+' تبدیل شده · '+fa(rows.filter(a=>a.figure).length)+' شکل‌دار'
  $('bkList').innerHTML=list.map(a=>opt(a.j,fa(a.j)+' · '+a.h+' · '+a.src+' · '+a.num)).join('')
  if(list.some(x=>String(x.j)===id))$('bkList').value=id
  $('bkCount').textContent=fa(list.length)+' سؤال از '+fa(rows.length)
@@ -1051,11 +1080,11 @@ async function originalBank(jump22=null){
  }
  async function loadRows(courseChange){
  if(!await leave()){$('bkCourse').value=lastCourse;$('bkMod').value=lastModule;return}
- hide26();const r=++seq;dirty=false;id='';rows=[];$('bkEdit').innerHTML='';$('bkFind').value=''
+ hide26();search27++;matches27=null;$('kind27').value='';const r=++seq;dirty=false;id='';rows=[];$('bkEdit').innerHTML='';$('bkFind').value=''
  lastCourse=value('bkCourse')
  if(courseChange)$('bkMod').innerHTML=Object.keys(catalog).filter(k=>k.startsWith(lastCourse+'-')).sort().map(k=>opt(k,mod(k)+' · '+catalog[k][0])).join('')
  module=lastModule=value('bkMod');filter();$('bkCount').textContent='در حال دریافت فهرست…'
- const result=await call({op:'list',module})
+ const result=await call({op:'list',module,ux27:true})
  if(!valid()||seq!==r)return
  rows=result;filter()
  }
@@ -1070,6 +1099,18 @@ async function originalBank(jump22=null){
  const d=item.data
  const fields=[['h','مبحث',150],['src','منبع',180],['num','شماره در منبع',40],['page','صفحهٔ کتاب',80],['y','توضیح پاسخ',4000],...[1,2,3,4].map(n=>['an'+n,'تحلیل گزینهٔ '+fa(n),2500])]
  box.innerHTML='<h3>'+(creating?'سؤال جدید':'ویرایش سؤال '+fa(id))+' · '+esc(catalog[module][0])+'</h3><div id="bkImg">'+(creating?'تصویر صورت سؤال و گزینه‌ها را انتخاب کن.':prompt24(d,true))+'</div><label>جایگزینی صورت سؤال و گزینه‌ها با تصویر WebP تا ۱۸۰ کیلوبایت<input type="file" id="bkFile" accept="image/webp"></label><label>گزینهٔ صحیح<select id="bkA">'+[1,2,3,4].map(n=>opt(n,fa(n))).join('')+'</select></label>'+fields.map(([k,l,max])=>'<label>'+l+'<textarea style="width:100%;font:inherit" rows="'+(max>200?'3':'1')+'" maxlength="'+max+'" id="bk_'+k+'"></textarea></label>').join('')+'<small>این تغییر روی بانک اصلی اعمال می‌شود. نمرات ثبت‌شده دوباره محاسبه نمی‌شوند.</small><div class="flex">'+button('bkSave','ذخیره در بانک اصلی',true)+(item.rev?button('bkUndo','بازگردانی نسخهٔ قبل'):'')+'</div>'
+ if(!creating&&typed24(d)){
+  const compare=document.createElement('button');compare.textContent='مقایسه با تصویر اصلی'
+  $('bkImg').insertAdjacentElement('beforebegin',compare)
+  compare.onclick=safe(async()=>{
+   const target=$('bkImg')
+   if(target.querySelector('.source27')){target.querySelector('.source27').remove();target.classList.remove('compare27');compare.textContent='مقایسه با تصویر اصلی';return}
+   const raw=await call({op:'read',module,id,media25:false})
+   if(!valid()||request!==seq)return
+   if(!raw.data?.img)return msg('برای این سؤال اسکن اصلی موجود نیست.')
+   target.classList.add('compare27');target.insertAdjacentHTML('beforeend','<div class="source27">'+photo(raw.data.img)+'</div>');compare.textContent='بستن مقایسه'
+  })
+ }
  if(!creating){const back=document.createElement('button');back.textContent='بازگشت به فهرست پودمان';back.onclick=safe(async()=>{if(!await leave()||!valid()||seq!==request)return;dirty=false;seq++;box.replaceChildren();box.hidden=true;browsing=true;pane.hidden=false;pageView26(Math.floor(i/8),true)});box.prepend(back)}
  if(!creating){
  const qid=id
@@ -1121,7 +1162,9 @@ async function originalBank(jump22=null){
  const fresh=await call({op:'read',module,id})
  if(!valid()||request!==seq)return
  Object.assign(old,{h:fresh.data.h,num:fresh.data.num,src:fresh.data.src})
- $('bkFind').value='';filter();await openItem();msg('نسخهٔ سؤال ذخیره شد.');window.scrollTo(0,0)
+ Object.assign(old,{typed:!!typed24(fresh.data),figure:!!fresh.data.pic,complete:fresh.data.analysis?.length===4&&fresh.data.analysis.every(t=>t?.trim())})
+ filter();if(value('bkList')===id)await openItem();else{box.replaceChildren();browsing=true;pane.hidden=false;pageView26(0)}
+ msg('نسخهٔ سؤال ذخیره شد.');window.scrollTo(0,0)
  }
  click('bkSave',()=>save('save'));if(item.rev)click('bkUndo',()=>save('undo'))
  if(item.rev&&!creating){
@@ -1138,8 +1181,8 @@ async function originalBank(jump22=null){
  }
  box.scrollIntoView({block:'start'})
  }
- $('bkCourse').onchange=safe(()=>loadRows(true));$('bkMod').onchange=safe(()=>loadRows(false));$('bkFind').oninput=filter
- click('bkNew',()=>{$('bkFind').value='';filter();return openItem(0,true)});click('bkOpen',()=>openItem());click('bkPrev',()=>openItem(-1));click('bkNext',()=>openItem(1))
+ $('bkCourse').onchange=safe(()=>loadRows(true));$('bkMod').onchange=safe(()=>loadRows(false));$('bkFind').oninput=()=>{search27++;matches27=null;filter()}
+ click('bkNew',()=>{$('clear27').click();return openItem(0,true)});click('bkOpen',()=>openItem());click('bkPrev',()=>openItem(-1));click('bkNext',()=>openItem(1))
  if(jump22)$('bkCourse').value=jump22.k.split('-')[0];await loadRows(true)
  if(jump22&&valid()){$('bkMod').value=jump22.k;await loadRows(false);if(valid()){$('bkList').value=jump22.j;await openItem()}}
 }
@@ -1381,6 +1424,10 @@ async function overviewPage(k){
  let data=await rpc('overview');if(id!==ver)return;overview=data
  let tests=data.tests,personal=data.personal,now=Date.now(),live=tests.filter(x=>Date.parse(x.starts)<=now&&Date.parse(x.ends)>now),classes=new Set((schoolInfo.rooms||[]).map(x=>x.split(':')[0])),staff=admin||teacher
  const display=tests.filter(t=>Date.parse(t.ends)<=now||k!=='report')
+ if(k==='home'){
+  const rank=t=>Date.parse(t.ends)<=now?2:Date.parse(t.starts)>now?1:0
+  display.sort((a,b)=>rank(a)-rank(b)||(rank(a)===2?Date.parse(b.ends)-Date.parse(a.ends):Date.parse(a.starts)-Date.parse(b.starts)))
+ }
  const cards=(k==='home'?display.slice(0,4):display).map((t,i)=>`<div class="row"><div><h3>${esc(t.title)}</h3><small>${esc(roomName(t.room))} • ${fa(t.total)} سؤال<br>${date(t.starts)}${staff?' • '+fa(t.joined)+' شرکت‌کننده':''}</small></div>${button('test'+i,Date.parse(t.ends)<=now?'نتایج':Date.parse(t.starts)>now?'زمان شروع':staff?'نظارت':'ورود',Date.parse(t.ends)>now&&Date.parse(t.starts)<=now)}</div>`).join('')
  const historyCard='<section class="card"><h2>روند پیشرفت تمرین‌های من</h2>'+trends(personal.map(t=>t.percent))+(k==='home'?personal.slice(0,3):personal).map((t,i)=>'<div class="row"><div>'+esc(courses[t.module.split('-')[0]])+'<br><small>'+date(t.finished)+' · '+fa(t.total)+' سؤال</small></div><bdi>'+fa(t.percent)+'٪</bdi>'+(t.id?button('pdfHistory'+i,'دانلود PDF'):'')+'</div>').join('')+(S?.done?button('lastReport','آخرین پاسخنامهٔ این دستگاه'):'')+'</section>'
  const testsCard='<section class="card"><div class="between title"><h2>'+(k==='report'?'نتایج کلاسی':'وضعیت آزمون')+'</h2>'+action('events','همه','link')+'</div>'+(cards||empty22('هنوز آزمونی برای نمایش نداری.'))+'</section>'
@@ -1391,6 +1438,23 @@ async function overviewPage(k){
  v.innerHTML='<div class="stack">'+(k==='home'?intro:k==='profile'?profile:'')+metrics+'<div class="grid lower">'+(k==='home'?(staff||student?testsCard:historyCard)+quick:historyCard+(staff||student?testsCard:quick))+'</div></div>'
  if(['home','report'].includes(k)&&(!staff||founder))insight22(k,id).catch(()=>{if(ver===id)msg('گزارش تکمیلی فعلاً در دسترس نیست.')})
  if(k==='profile'){let info=await plus('learn');if(ver!==id)return;avatars22(info);$('profileLine').firstElementChild.textContent=info.avatar||'📚';v.insertAdjacentHTML('afterbegin','<article>'+esc(info.avatar||'📚')+' '+esc(profileUser.alias)+' · '+fa(info.xp)+' امتیاز · هدف روزانه '+fa(info.goal)+'</article>')}
+ if(k==='home'&&!staff){
+ const next=display.find(t=>Date.parse(t.ends)>now)
+ if(S&&!S.done){
+  v.querySelector('.hero')?.insertAdjacentHTML('afterend','<section class="card row"><b>تمرین ناتمام · '+fa(count())+' از '+fa(S.list.length)+'</b>'+button('resume27','ادامهٔ تمرین',true)+'</section>')
+  if($('resume27'))click('resume27',async()=>{await route('practice');if(S&&!S.done)openPlay(false)})
+ }
+ if(next&&student){
+  v.querySelector('.hero')?.insertAdjacentHTML('afterend','<section class="card row upcoming27"><div><small>'+esc(roomName(next.room))+'</small><h3>'+esc(next.title)+'</h3><b id="count27"></b></div>'+button('go27','مشاهدهٔ آزمون',true)+'</section>')
+  if($('go27')){
+   click('go27',()=>{$('test0')?.click()})
+   const tick=()=>{if(id!==ver||!$('count27'))return
+    const wait=Date.parse(next.starts)-Date.now(),left=Date.parse(next.ends)-Date.now()
+    $('count27').textContent=wait>0?'تا شروع '+duration(wait):left>0?'تا پایان '+duration(left):'پایان یافته'}
+   tick();timer=setInterval(tick,1000)
+  }
+ }
+ }
  if(k==='home'&&newsCache?.exam)v.insertAdjacentHTML('afterbegin','<article>تا کنکور · '+fa(Math.max(0,Math.round((Date.parse(newsCache.exam)-Date.parse(dayKey()))/86400000)))+' روز</article>')
  personal.forEach((t,i)=>{const el=$('pdfHistory'+i);if(el)el.onclick=()=>download23(t.id,el)})
  if($('lastReport'))click('lastReport',report)
@@ -1442,9 +1506,20 @@ async function people(){
  })
 }
 async function chat(attachment=null){
- let id=reset('<section class="talk"><div class="azHead">'+icon('chat')+'<div><b>'+esc(roomName(room))+'</b><small>گفت‌وگوی کلاس</small></div><span id="chatCount"></span></div><div id="feed" tabindex="0" aria-label="پیام‌های کلاس"></div><button id="toLatest" hidden>پیام‌های جدید ↓</button>'+(schoolInfo.role==='manager'?'<div class="readOnly">گفت‌وگو برای مدیر فقط خواندنی است.</div>':'<div class="composer"><div id="attachPreview"></div><div id="quote"></div><div class="writeLine"><textarea id="chatBody" rows="1" maxlength="700" aria-label="پیام برای کلاس" placeholder="پیامت رو بنویس…"></textarea><button class="action" id="send">'+icon('send')+' ارسال</button></div><small>سه اخطار در هفت روز، یک هفته محدودیت ارسال دارد.</small></div>')+'</section>'),parent=null,last=-1,fetching=false
+ let id=reset('<section class="talk"><div class="azHead">'+icon('chat')+'<div><b>'+esc(roomName(room))+'</b><small>گفت‌وگوی کلاس</small></div><span id="chatCount"></span></div><input type="search" id="findChat27" placeholder="جست‌وجو در پیام‌های اخیر" aria-label="جست‌وجو در پیام‌های اخیر"><div id="feed" tabindex="0" aria-label="پیام‌های کلاس"></div><button id="toLatest" hidden>پیام‌های جدید ↓</button>'+(schoolInfo.role==='manager'?'<div class="readOnly">گفت‌وگو برای مدیر فقط خواندنی است.</div>':'<div class="composer"><div id="attachPreview"></div><div id="quote"></div><div class="writeLine"><textarea id="chatBody" rows="1" maxlength="700" aria-label="پیام برای کلاس" placeholder="پیامت رو بنویس…"></textarea><button class="action" id="send">'+icon('send')+' ارسال</button></div><small><details><summary>قوانین گفت‌وگو</summary>سه اخطار در هفت روز، یک هفته محدودیت ارسال دارد.</details></small></div>')+'</section>'),parent=null,last=-1,fetching=false
  const bottom=()=>{let f=$('feed');f.scrollTop=f.scrollHeight;$('toLatest').hidden=true}
- $('toLatest').onclick=bottom
+ const find27=()=>{
+  const term=value('findChat27').toLowerCase()
+  let total=0
+  for(const el of $('feed').querySelectorAll('article')){
+   el.hidden=!el.textContent.toLowerCase().includes(term)
+   if(!el.hidden)total++
+  }
+  for(const el of $('feed').querySelectorAll('.talkDay'))el.hidden=!!term
+  $('chatCount').textContent=fa(total)+(term?' نتیجه':' پیام اخیر')
+ }
+ $('findChat27').oninput=find27
+ $('toLatest').onclick=()=>{$('findChat27').value='';find27();bottom()}
  $('feed').onscroll=()=>{let f=$('feed');if(f&&f.scrollHeight-f.scrollTop-f.clientHeight<45)$('toLatest').hidden=true}
  if(attachment&&$('chatBody')){$('attachPreview').innerHTML='<details open><summary>پیوست سؤال '+fa(attachment.index+1)+'</summary>'+question(attachment.q)+'</details>';$('chatBody').value='لطفاً این سؤال را توضیح می‌دهید؟'}
  async function readFeed(){
@@ -1456,7 +1531,17 @@ async function chat(attachment=null){
  list.innerHTML=rows.map((z,i)=>{
  const day=i&&dayKey(Date.parse(z.sent))===dayKey(Date.parse(rows[i-1].sent))?'':'<div class="talkDay">'+new Date(z.sent).toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran',weekday:'long',month:'long',day:'numeric'})+'</div>'
  const stamp=new Date(z.sent).toLocaleTimeString('fa-IR',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
- return day+`<article class="${z.mine?'mine':''}"><div class="bubbleInfo"><b>${z.mine?'شما':esc(z.name)}</b><time>${stamp}</time></div>${z.quote?'<blockquote>'+esc(z.quote)+'</blockquote>':''}<div class="talkText" dir="auto">${esc(z.body)}</div>${z.question_number!=null?'<div id="attachment'+i+'">'+button('load'+i,'نمایش سؤال '+fa(z.question_number+1))+'</div>':''}<div class="bubbleActions">${$('chatBody')?button('reply'+i,'پاسخ'):''}${founder?button('remove'+i,'حذف پیام'):''}</div></article>`}).join('')||'<div class="azEmpty">'+icon('chat')+'هنوز پیامی در این کلاس نیست.</div>'
+ return day+`<article id="chat27-${i}" class="${z.mine?'mine':''}"><div class="bubbleInfo"><span class="who27">${esc((z.name||'؟').slice(0,1))}</span><b>${z.mine?'شما':esc(z.name)}</b><time>${stamp}</time></div>${z.quote?'<blockquote>'+esc(z.quote)+'</blockquote>':''}<div class="talkText" dir="auto">${esc(z.body)}</div>${z.question_number!=null?'<div id="attachment'+i+'">'+button('load'+i,'نمایش سؤال '+fa(z.question_number+1))+'</div>':''}<div class="bubbleActions">${$('chatBody')?button('reply'+i,'پاسخ'):''}${founder?button('remove'+i,'حذف پیام'):''}</div></article>`}).join('')||'<div class="azEmpty">'+icon('chat')+'هنوز پیامی در این کلاس نیست.</div>'
+ find27()
+ rows.forEach((z,i)=>{
+  const quote=$('chat27-'+i).querySelector('blockquote')
+  if(!quote||z.parent27==null)return
+  const target=rows.findIndex(t=>t.id===z.parent27)
+  if(target<0)return
+  quote.tabIndex=0;quote.setAttribute('role','button');quote.title='رفتن به پیام اصلی'
+  quote.onclick=()=>{$('findChat27').value='';find27();const el=$('chat27-'+target);el.scrollIntoView({block:'center'});el.classList.add('jump27');setTimeout(()=>el.classList.remove('jump27'),1800)}
+  quote.onkeydown=ev=>{if(['Enter',' '].includes(ev.key)){ev.preventDefault();quote.click()}}
+ })
  if(follow)bottom();else{list.scrollTop=pos;$('toLatest').hidden=false}
  rows.forEach((z,i)=>{
  if(founder)click('remove'+i,async()=>{if(!profileUser.admin)return elevate('moderation');if(await ask26('پیام حذف شود؟')){await rpc('remove',{message:z.id});last=-1;await readFeed()}})
@@ -1464,7 +1549,13 @@ async function chat(attachment=null){
  })
  if($('chatBody'))rows.forEach((z,i)=>click('reply'+i,()=>{parent=z.id;$('quote').innerHTML='<blockquote>'+button('cancelReply','×')+'<b>پاسخ به '+esc(z.name)+'</b> · '+esc(z.body)+'</blockquote>';click('cancelReply',()=>{parent=null;$('quote').innerHTML=''});$('chatBody').focus()}))
  }finally{fetching=false}}
- if($('chatBody')){click('send',async()=>{let body=value('chatBody');if(!body)return;let r=await rpc('send',{body,parent,event:attachment?.event,index:attachment?.index});if(id!==ver)return
+ if($('chatBody')){click('send',async()=>{let body=value('chatBody');if(!body)return;let r
+ const input=$('chatBody'),send=$('send')
+ input.readOnly=true
+ try{r=await rpc('send',{body,parent,event:attachment?.event,index:attachment?.index});send.innerHTML=icon('send')+' ارسال'}
+ catch(err){send.textContent='تلاش دوباره';throw err}
+ finally{input.readOnly=false}
+ if(id!==ver)return
  if(r.mute||r.warning)return msg(r.mute?'محدود تا '+date(r.mute):r.warning>=3?'اخطار سوم، ارسال برای یک هفته بسته شد.':'پیام ارسال نشد. اخطار '+fa(r.warning)+' از ۳')
  $('chatBody').value='';parent=null;attachment=null;$('attachPreview').innerHTML='';$('quote').innerHTML='';last=-1;await readFeed()});$('chatBody').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('send').click()}}}
  timer=setInterval(()=>{if(!document.hidden)readFeed().catch(()=>msg('ارتباط چت قطع شد.'))},6000);await readFeed()
@@ -1604,47 +1695,181 @@ function teacherEntry(){
 }
 function duration(ms){let n=Math.max(0,Math.ceil(ms/1000));return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(x=>String(x).padStart(2,'0').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d])).join(':')}
 async function signal(signal){if(monitor)try{await rpc('signal',{...monitor,signal})}catch{}}
-async function flushAnswer(event){
- let key='queued:'+event,z=read(key,null);if(!z)return
- try{await rpc('answer',z);if(read(key,null)===z){await write(key,null);if(monitor?.event===event&&monitor.index===z.index)paint22(event,z.index,z.value)}if($('onlineStatus'))$('onlineStatus').textContent='پاسخ روی سرور ذخیره شد.'}
- catch(e){if($('onlineStatus'))$('onlineStatus').textContent='ذخیره روی سرور انجام نشد. پیش از پایان زمان دوباره متصل شو.';throw e}
+// One durable record per question. Also drain older single-answer records.
+const flights27=new WeakMap()
+function pending27(event){
+ if(!vault)return []
+ return [...vault.cache].filter(([key,x])=>key.startsWith('queued:')&&x?.event===event)
+}
+function enqueue27(event,index,value){
+ const legacy='queued:'+event
+ const key=read(legacy,null)?.index===index?legacy:legacy+':'+index
+ return write(key,{event,index,value,room})
+}
+function flushAnswer(event){
+ const owner=vault
+ if(!owner)return Promise.reject(Error('ورود دوباره لازم است.'))
+ let jobs=flights27.get(owner)
+ if(!jobs)flights27.set(owner,jobs=new Map())
+ if(jobs.has(event))return jobs.get(event)
+ const job=Promise.resolve().then(async()=>{
+  while(vault===owner&&!leaving){
+   const pair=pending27(event)[0]
+   if(!pair)return
+   if(!navigator.onLine)throw Error('اتصال قطع است.')
+   const [key,item]=pair
+   await rpc('answer',item)
+   if(vault!==owner||leaving)throw Error('حساب تغییر کرده است.')
+   if(read(key,null)===item)await write(key,null)
+  }
+  throw Error('حساب تغییر کرده است.')
+ }).finally(()=>{jobs.delete(event);if(vault===owner&&monitor?.event===event)monitor.repaint?.()})
+ jobs.set(event,job)
+ return job
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)signal('hide')})
-window.addEventListener('offline',()=>{if(monitor){write('disconnected:'+monitor.event,true);if($('onlineStatus'))$('onlineStatus').textContent='اتصال قطع شد. تا اتصال دوباره همین صفحه را باز نگه دار.'}})
+window.addEventListener('offline',()=>{if(monitor){write('disconnected:'+monitor.event,true);monitor.repaint?.()}})
 sendPending=async()=>{
- if(!vault)return;
- for(const [key,item] of vault.cache)if(key.startsWith('queued:')&&item?.event&&(item.room||monitor?.event===item.event)){
-  try{await flushAnswer(item.event)}catch{}
+ if(!vault)return
+ const owner=vault
+ for(const event of new Set([...vault.cache].filter(([k,z])=>k.startsWith('queued:')&&z?.event&&z.room).map(([,z])=>z.event))){
+  if(vault!==owner||leaving)return
+  try{await flushAnswer(event)}catch{}
  }
-};
-window.addEventListener('online',()=>{syncPractice22();if(monitor){signal('offline');write('disconnected:'+monitor.event,false)}sendPending().catch(()=>{})})
-async function play(e,index=0){
- if(!navigator.onLine)return msg('برای دریافت سؤال بعدی به اینترنت متصل شو.');let id=reset('در حال دریافت سؤال…'),event=e.id,q=await rpc('get',{event,index});if(ver!==id)return
- let left=Date.parse(e.end)-Date.parse(q.now),sync=performance.now(),done=left<=0
- v.innerHTML='<div class="row"><b>سؤال '+fa(index+1)+' از '+fa(e.n)+'</b><b id="remain"></b></div>'+(typed24(q)&&!done?prompt24(q):question(q))+'<div id="answers" class="'+(typed24(q)?'choices24':'')+'">'+[1,2,3,4,0].map(k=>button('a'+k,k?(typed24(q)?choice24(q,k):fa(k)):'پاک کردن',q.value===k)).join('')+'</div>'+(done?'<article>کلید '+fa(q.a)+' · پاسخ شما '+(q.value?fa(q.value):'نزده')+pic(q.sol)+(q.reason?'<p>'+esc(q.reason)+'</p>':explain(q))+'</article>':'')+'<div class="row">'+(index?button('prevQ','قبلی'):'')+(index+1<e.n?button('nextQ','بعدی',true):'')+(done?button('askTeacher','از معلم بپرس',true)+button('leaveQ','بازگشت'):button('submitQ','تحویل نهایی'))+'</div>'
+}
+window.addEventListener('online',()=>{syncPractice22();if(monitor){signal('offline');write('disconnected:'+monitor.event,false);monitor.repaint?.()}sendPending().catch(()=>{})})
+function answered27(q,event){
+ const ids=new Set((q.answered27||[]).map(Number))
+ for(const [,x] of pending27(event))x.value?ids.add(x.index):ids.delete(x.index)
+ return ids
+}
+function drawMap27(e,index,ids,flags,review,jump){
+ const pending=new Set(pending27(e.id).map(([,z])=>z.index))
+ const dlg=document.createElement('dialog')
+ dlg.className='ui26 map27'
+ dlg.setAttribute('aria-label','مرور سؤال‌ها')
+ const count=Object.values(flags).filter(Boolean).length
+ dlg.innerHTML='<h2>'+(review?'بازبینی قبل از تحویل':'نقشهٔ سؤال‌ها')+'</h2><p>'+fa(ids.size)+' پاسخ · '+fa(e.n-ids.size)+' نزده · '+fa(count)+' شک‌دار</p><div class="filters27"><button>همه</button><button>نزده</button><button>★ شک‌دار</button></div><div class="cells27"></div><small>✓ پاسخ داده‌ای · ★ شک‌دار · … در صف ارسال</small><footer><button>بازگشت</button>'+(review?'<button class="ok26">تحویل نهایی</button>':'')+'</footer>'
+ document.body.append(dlg)
+ const grid=dlg.querySelector('.cells27'),filters=[...dlg.querySelectorAll('.filters27 button')]
+ function show(f){
+  filters.forEach((b,j)=>b.setAttribute('aria-pressed',j===f))
+  grid.replaceChildren()
+  for(let i=0;i<e.n;i++){
+   const a=ids.has(i)
+   if(f===1&&a||f===2&&!flags[i])continue
+   const b=document.createElement('button')
+   b.textContent=fa(i+1)+(pending.has(i)?' …':a?' ✓':'')+(flags[i]?' ★':'')
+   b.className=(a?'filled27 ':'')+(flags[i]?'flag27 ':'')+(i===index?'here27':'')
+   b.setAttribute('aria-label','سؤال '+fa(i+1)+(a?' پاسخ داده':' نزده')+(flags[i]?' شک‌دار':'')+(pending.has(i)?' در صف':''))
+   b.onclick=()=>{dlg.close();if(i!==index)jump(i)}
+   grid.append(b)
+  }
+  if(!grid.children.length)grid.textContent='سؤالی در این دسته نیست.'
+ }
+ filters.forEach((b,j)=>b.onclick=()=>show(j));show(0)
+ dlg.querySelector('footer button').onclick=()=>dlg.close()
+ if(review)dlg.querySelector('.ok26').onclick=()=>dlg.close('submit')
+ return new Promise(resolve=>{dlg.onclose=()=>{dlg.remove();resolve(dlg.returnValue==='submit')};dlg.showModal()})
+}
+async function play(e,index=0,session=null){
+ const event=e.id,owner=vault,group=room,serial=ver
+ if(!session)session={cache:new Map(),active:0,changes:new Map(),lock:false}
+ if(session.lock||owner!==vault)return
+ const ticket=++session.active,valid=()=>serial===ver&&owner===vault&&group===room&&ticket===session.active
+ const get=async i=>{
+  const q=await rpc('get',{event,index:i,room:group})
+  return {q,at:performance.now()}
+ }
+ let packet=session.cache.get(index)
+ const first=!monitor||monitor.event!==event
+ if(first){clearInterval(timer);reset27()}
+ function reset27(){v.innerHTML='<div class="sk22" role="status" aria-label="دریافت سؤال"><i></i><i></i><i></i></div>'}
+ if(packet&&performance.now()-packet.at>45000)packet=null
+ if(!packet){
+  if(!first&&$('onlineStatus'))$('onlineStatus').textContent='در حال دریافت سؤال '+fa(index+1)+'…'
+  try{
+   if(!navigator.onLine)throw Error('این سؤال هنوز روی دستگاه نیست. دوباره متصل شو.')
+   packet=await get(index)
+  }catch(err){
+   if(valid()){
+    if(first){v.innerHTML=button('again27','تلاش دوباره',true)+button('exit27','فهرست آزمون‌ها');click('again27',()=>play(e,index));click('exit27',events)}
+    msg(err.message);monitor?.repaint?.()
+   }
+   return
+  }
+ }
+ if(!valid())return
+ let {q,at:sync}=packet,left=Date.parse(e.end)-Date.parse(q.now),done=left<=0
+ if(!done&&performance.now()-sync>=left){session.cache.clear();return events()}
+ if(!q.img&&q.stem&&Array.isArray(q.choices)&&!q.typed24)q={...q,typed24:true}
+ document.querySelector('dialog.map27[open]')?.close()
+ const id=reset(),current=()=>ver===id&&vault===owner&&room===group
+ if(!done){
+  session.cache.set(index,packet)
+  for(const i of session.cache.keys())if(Math.abs(i-index)>1)session.cache.delete(i)
+  if(index+1<e.n&&navigator.onLine&&!session.cache.has(index+1)&&!navigator.connection?.saveData&&left-performance.now()+sync>5000){
+   setTimeout(()=>{if(current()&&navigator.onLine)get(index+1).then(r=>{if(current()&&Date.parse(r.q.now)<Date.parse(e.end))session.cache.set(index+1,r)}).catch(()=>{})},500)
+  }
+ }
+ const jump=i=>{if(current())return play(e,i,session)}
+ v.innerHTML='<div class="row"><b>سؤال '+fa(index+1)+' از '+fa(e.n)+'</b><b id="remain"></b></div>'+(typed24(q)&&!done?prompt24(q):question(q))+'<div id="answers" class="'+(typed24(q)?'choices24':'')+'">'+[1,2,3,4].map(k=>button('a'+k,k?(typed24(q)?fa(k)+' · '+choice24(q,k):fa(k)):'پاک کردن',Number(q.value)===k)).join('')+'</div>'+(done?'<article>کلید '+fa(q.a)+' · پاسخ شما '+(q.value?fa(q.value):'نزده')+pic(q.sol)+(q.reason?'<p>'+esc(q.reason)+'</p>':explain(q))+'</article>':'')+(done?'':button('a0','پاک کردن پاسخ'))+'<div class="row examNav27">'+(index?button('prevQ','قبلی'):'')+(index+1<e.n?button('nextQ','بعدی',true):'')+(done?button('askTeacher','از معلم بپرس',true)+button('leaveQ','بازگشت'):button('submitQ','بازبینی و تحویل'))+'</div>'
  if(!done){
  const flags22=read('flags:'+event,{})
- v.insertAdjacentHTML('afterbegin','<div id="track22"><progress max="'+e.n+'"></progress><small></small>'+button('mark22',flags22[index]?'★ شک‌دار':'☆ علامت شک')+'</div>')
- click('mark22',async()=>{flags22[index]=!flags22[index];await write('flags:'+event,flags22);$('mark22').textContent=flags22[index]?'★ شک‌دار':'☆ علامت شک'})
- updateTrack22(q.filled22||0)
- monitor={event,index};if(read('disconnected:'+event,false)&&navigator.onLine){signal('offline');write('disconnected:'+event,false)}
- v.insertAdjacentHTML('beforeend','<p id="onlineStatus">خروج از صفحه و قطع اتصال ثبت می‌شود. این موارد به‌تنهایی نشانهٔ تقلب نیستند.</p>')
- const pending=read('queued:'+event,null)
- if(pending&&navigator.onLine){try{await flushAnswer(event);if(pending.index===index)return play(e,index)}catch{toast22('پاسخ قبلی هنوز ارسال نشده.','warn22')}}
+ v.insertAdjacentHTML('afterbegin','<div id="track22"><progress aria-label="پاسخ‌های آزمون" max="'+e.n+'"></progress><small></small>'+button('map27','نقشهٔ سؤال‌ها')+button('mark22',flags22[index]?'★ شک‌دار':'☆ علامت شک')+'</div>')
+ v.insertAdjacentHTML('beforeend','<p role="status" id="onlineStatus"></p>')
+ const ids=answered27(q,event)
+ for(const [,x] of pending27(event))session.changes.set(x.index,x.value)
+ let selected=Number(session.changes.get(index)??q.value??0)
+ function repaint(){
+  if(!current())return
+  for(const [i,k] of session.changes)k?ids.add(i):ids.delete(i)
+  updateTrack22(ids.size)
+  for(let k=1;k<=4;k++){
+   $('a'+k).classList.toggle('action',selected===k)
+   $('a'+k).setAttribute('aria-pressed',selected===k)
+  }
+  const n=pending27(event).length
+  $('onlineStatus').textContent=(navigator.onLine?'':'اتصال قطع است. ')+(n?fa(n)+' پاسخ در صف ارسال · پیش از پایان زمان متصل شو.':session.changes.size?'✓ پاسخ‌ها روی سرور ثبت شدند.':'خروج از صفحه و قطع اتصال ثبت می‌شود.')
+ }
+ monitor={event,index,repaint};repaint()
+ if(read('disconnected:'+event,false)&&navigator.onLine){signal('offline');write('disconnected:'+event,false)}
+ const syncNow=()=>flushAnswer(event).catch(()=>{if(current())toast22('ارسال کامل نشد. پاسخ‌های در صف را پیش از پایان زمان ثبت کن.','warn22')})
+ if(pending27(event).length&&navigator.onLine)void syncNow()
+ click('mark22',()=>{flags22[index]=!flags22[index];$('mark22').textContent=flags22[index]?'★ شک‌دار':'☆ علامت شک';return write('flags:'+event,flags22)})
+ click('map27',()=>drawMap27(e,index,ids,flags22,false,jump))
+ $('remain').textContent=duration(left-performance.now()+sync)
  let ticks=0;timer=setInterval(()=>{let t=left-performance.now()+sync;if(e&&Date.parse(e.end)-Date.parse(e.start)>=300000&&t>0&&t<=300000)warnTime22(event)
- if(++ticks%20===0&&!document.hidden){if(ticks%80===0)signal('ping');rpc('events').then(arr=>{let fresh=arr.find(x=>x.id===event);if(fresh&&id===ver){left=Date.parse(fresh.end)-Date.parse(fresh.now);sync=performance.now()}}).catch(()=>{})}if(t<=0){events().catch(()=>msg('آزمون تمام شد.'));return}$('remain').textContent=duration(t)},500)
- let saving=false;for(let k of [1,2,3,4,0])click('a'+k,async()=>{if(saving)return;saving=true;let bs=[...v.querySelectorAll('button')];bs.forEach(b=>b.disabled=true)
- try{const old=read('queued:'+event,null);if(old&&old.index!==index)await flushAnswer(event);await write('queued:'+event,{event,index,value:k,room})
- if(ver===id){paint22(event,index,k);$('onlineStatus').textContent='در انتظار ثبت روی سرور…'}
- try{await flushAnswer(event)}catch{toast22('پاسخ در صف ارسال است. پیش از پایان زمان دوباره متصل شو.','warn22');return}
- if(ver===id)for(let j of [1,2,3,4,0])$('a'+j).classList.toggle('action',k===j)}finally{saving=false;bs.forEach(b=>b.disabled=false)}})
- click('submitQ',async()=>{await flushAnswer(event);let info=await rpc('get',{event,index});if(ver!==id)return
- if(await ask26('پاسخ‌داده‌شده '+fa(info.filled22)+' · نزده '+fa(e.n-info.filled22)+' · شک‌دار '+fa(Object.values(flags22).filter(Boolean).length)+'\nآزمون را تحویل می‌دهی؟')){await rpc('submit',{event});await write('flags:'+event,null);await events()}})}
+ if(++ticks%20===0&&!document.hidden){if(ticks%80===0)signal('ping');rpc('events').then(arr=>{let fresh=arr.find(x=>x.id===event);if(fresh&&id===ver){e.end=fresh.end;left=Date.parse(fresh.end)-Date.parse(fresh.now);sync=performance.now()}}).catch(()=>{})}if(ticks%16===0&&navigator.onLine&&pending27(event).length)void syncNow()
+ if(t<=0){document.querySelector('dialog.map27[open]')?.close();session.cache.clear();events().catch(()=>msg('آزمون تمام شد.'));return}$('remain').textContent=duration(t)},500)
+ for(let k=0;k<=4;k++)$('a'+k).onclick=()=>{
+  if(!current()||session.lock||left-performance.now()+sync<=0)return
+  selected=k;session.changes.set(index,k)
+  const stored=enqueue27(event,index,k)
+  repaint()
+  stored.then(()=>{if(owner===vault&&navigator.onLine)void syncNow()})
+ }
+ click('submitQ',async()=>{
+  if(!await drawMap27(e,index,ids,flags22,true,jump)||!current())return
+  session.lock=true;session.active++;$('onlineStatus').textContent='در حال بررسی ثبت همهٔ پاسخ‌ها…'
+  try{
+   if(!navigator.onLine)throw Error('برای تحویل نهایی به اینترنت وصل شو.')
+   await flushAnswer(event)
+   if(!current())return
+   if(pending27(event).length)throw Error('پاسخ در انتظار ثبت داری. دوباره تلاش کن.')
+   const info=await rpc('get',{event,index})
+   if(!current())return
+   const confirmed=new Set((info.answered27||[]).map(Number))
+   if(confirmed.size!==ids.size||[...ids].some(i=>!confirmed.has(i)))throw Error('تعداد پاسخ‌های ثبت‌شده متفاوت است. پیش از تحویل، دوباره وارد آزمون شو.')
+   await rpc('submit',{event})
+   if(!current())return
+   session.cache.clear();await write('flags:'+event,null);if(current())await events()
+  }finally{session.lock=false;if(current())repaint()}
+ })
+ }
  else{$('answers').hidden=true;v.insertAdjacentHTML('beforeend',button('objection','اعتراض به سؤال'));click('objection',()=>fileIssue({event,index}));click('leaveQ',events);click('askTeacher',async()=>{selectTab('chat');await chat({event,index,q})})}
- if(index)click('prevQ',()=>play(e,index-1));if(index+1<e.n)click('nextQ',()=>play(e,index+1))
+ if(index)click('prevQ',()=>jump(index-1));if(index+1<e.n)click('nextQ',()=>jump(index+1))
 }
-
-
 function builder(mine=false,draft=null){
  let steps=i=>'<div class="steps">'+['تنظیمات','سؤال‌ها','بازبینی'].map((l,k)=>'<button disabled style="opacity:1" class="'+(k===i?'primary':k<i?'selected':'')+'">'+fa(k+1)+' · '+l+'</button>').join('')+'</div>'
  let modules=ids.filter(k=>k.split('-')[0]===room.split(':')[1]),module=modules[0],name='آزمون کلاسی',mins=15,n=10,neg=true,starts=null,items=[],pool=[],pins=[],method='mix',source='all',topics=[],day='',time='07:00'
@@ -1771,14 +1996,6 @@ function updateTrack22(n){
  let root=$('track22');if(!root)return
  root.firstChild.value=n;root.querySelector('small').textContent=fa(n)+' پاسخ · '+fa(root.firstChild.max-n)+' نزده'
 }
-function paint22(event,i,k){
- if(monitor?.event!==event||monitor.index!==i||!$('track22'))return
- let filled=!!document.querySelector('#answers button.action:not(#a0)')
- updateTrack22($('track22').firstChild.value+Number(!!k)-Number(filled))
- for(let j of [1,2,3,4,0])$('a'+j).classList.toggle('action',k===j)
-}
-
-
 function excel22(rows){
  const xml='<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="نمرات"><Table>'+rows.map(r=>'<Row>'+r.map(t=>'<Cell><Data ss:Type="'+(typeof t==='number'?'Number':'String')+'">'+esc(t??'')+'</Data></Cell>').join('')+'</Row>').join('')+'</Table></Worksheet></Workbook>'
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([xml],{type:'application/vnd.ms-excel'}));a.download='grades-'+dayKey()+'.xml';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)

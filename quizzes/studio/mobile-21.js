@@ -34,10 +34,11 @@
  }
  function fill(){
   bar.replaceChildren()
-  for(const [key,title] of Object.entries({home:'خانه',events:'آزمون‌ها',practice:'تمرین',chat:'گفت‌وگو',report:'کارنامه',profile:'پروفایل'})){
+  const items=nav.querySelector('[data-route="control"]')?{home:'خانه',original:'بانک سؤال',live:'نظارت',directory:'کاربران',bulletin:'اعلان‌ها'}:nav.querySelector('[data-route="create"]')?{home:'خانه',events:'آزمون‌ها',create:'ساخت',live:'نظارت',chat:'چت'}:nav.querySelector('[data-route="people"]')?{home:'خانه',people:'اعضا',classes:'کلاس‌ها',live:'نظارت',report:'کارنامه'}:{home:'خانه',events:'آزمون‌ها',practice:'تمرین',chat:'گفت‌وگو',report:'کارنامه',profile:'پروفایل'}
+  for(const [key,title] of Object.entries(items)){
    const src=nav.querySelector('[data-route="'+key+'"]')
    if(!src||src.hidden||bar.childElementCount>=5)continue
-   const b=src.cloneNode(true);b.className='';b.lastChild.textContent=title;bar.append(b)
+   const b=src.cloneNode(true);b.className='';b.removeAttribute('aria-current');b.lastChild.textContent=title;bar.append(b)
   }
   highlight()
  }

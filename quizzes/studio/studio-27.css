@@ -1,0 +1,81 @@
+/* Arsha — classroom, bank and navigation */
+:root{--paper27:#fff;--text27:#122f46;--sub27:#486176;--mint27:#def6ef;--accent27:#006e64;--edge27:#d6e3e9;--amber27:#fff1ce;--brown27:#804600}
+html.night{--paper27:#142b40;--text27:#edf8ff;--sub27:#b7ccdf;--mint27:#124842;--accent27:#90f7df;--edge27:#34526a;--amber27:#513915;--brown27:#ffe3a4}
+#publicHome #mount>.grid{max-width:900px;margin-inline:auto;background:var(--paper27);border:1px solid var(--edge27);border-radius:24px;overflow:hidden;gap:0;align-items:center;grid-template-columns: .83fr 1.17fr}
+#publicHome #mount>.grid>.card{margin:0;box-shadow:none;background:transparent;border:0;border-radius:0;padding:clamp(18px,3vw,34px);color:var(--text27)}
+#publicHome #mount>.grid>#passLogin{border-inline-start:1px solid var(--edge27)}
+#publicHome #mount .welcome{text-align:center}
+#publicHome #mount .welcome small{display:none}
+#publicHome #mount :is(.welcome p:first-of-type,#manualHint){font-size:14px;color:var(--sub27)}
+#publicHome .pw27{display:grid;align-items:center;grid-template-columns:1fr auto;margin-top:8px}
+#publicHome .pw27 input{margin:0;grid-column:1/-1;min-width:0}
+#publicHome :is(#eye27,#help27){min-height:42px;padding:4px 6px;color:var(--accent27);font-size:14px;border:none;background:none;margin:0}
+#publicHome #help27{display:block;margin:4px auto 0}
+#publicHome #mount input{font-size:16px}
+#publicHome #passLogin .captchaRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+#passLogin .captchaRow label{grid-column:1/-1}
+#publicHome #challenge{width:min(100%,208px);height:auto}
+#publicHome #mount #loginMsg.loginError{border-radius:12px;padding:10px;background:#ffe6e7;color:#91273b;font-weight:700}
+#navBtns details{display:block}
+#navBtns summary{cursor:pointer;padding:12px;color:#cae0ef;font-size:15px;border-bottom:1px solid #ffffff19}
+#navBtns details[open]>summary{color:#8df6dd}
+#side #navBtns details button{width:100%;margin:2px 0;padding-inline:18px;font-size:14px}
+#academy :is(button,input,select,textarea,summary):focus-visible,#publicHome :focus-visible,dialog.map27 button:focus-visible{outline:3px solid #239dbd;outline-offset:3px}
+#schoolView .upcoming27{border-inline-start:4px solid var(--accent27)}
+#count27,#remain{font-variant-numeric:tabular-nums;color:var(--accent27)}
+#schoolView #remain{background:var(--mint27);border-radius:12px;padding:6px 14px;direction:ltr}
+#schoolView #answers:not([hidden]){gap:9px}
+#schoolView #answers button{margin:0;min-height:50px;border:1px solid var(--edge27);border-radius:14px}
+#schoolView #answers button[aria-pressed=true]{background:var(--mint27);border-color:var(--accent27);color:var(--accent27);box-shadow:inset -4px 0 var(--accent27);font-weight:bold}
+#schoolView #answers button[aria-pressed=true]::before{content:'✓ ';font-weight:900}
+#schoolView #a0{background:none;border:0;color:var(--sub27);font-size:14px;padding:6px;min-height:42px}
+#schoolView #track22{gap:8px;align-items:center;padding-bottom:10px}
+#track22 progress,#progress27 progress{width:100%;height:9px;accent-color:var(--accent27)}
+#schoolView #track22 button{min-height:44px;margin:0;padding:7px 12px;font-size:14px}
+#schoolView #track22 small{margin-inline-end:auto;color:var(--sub27)}
+#schoolView #onlineStatus{margin:6px 0;color:var(--sub27);font-size:14px;line-height:1.8}
+#schoolView .examNav27{background:var(--paper27);padding:10px;border:1px solid var(--edge27);border-radius:16px;gap:8px;display:flex;flex-wrap:wrap}
+#schoolView .examNav27 button{margin:0;min-height:46px;flex:auto}
+dialog.ui26.map27{width:min(530px,94vw);padding:18px;background:var(--paper27);color:var(--text27)}
+.map27 .filters27,.map27 .cells27{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-block:12px}
+.map27 .cells27{grid-template-columns:repeat(auto-fit,minmax(55px,1fr));max-height:40dvh;overflow:auto;padding:5px}
+.map27 button{padding:5px;margin:0;min-height:46px;border:1px solid var(--edge27);color:var(--text27);background:var(--paper27);font-size:14px}
+.map27 .cells27 .filled27,.map27 .filters27 [aria-pressed=true]{background:var(--mint27);color:var(--accent27)}
+.map27 .cells27 .flag27{background:var(--amber27);color:var(--brown27)}
+.map27 .cells27 .here27{outline:2px solid var(--accent27);outline-offset:1px}
+.map27 footer{margin-top:12px}
+.map27 small,#progress27{color:var(--sub27)}
+#schoolView .compare27{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));align-items:start;gap:14px}
+#schoolView .compare27>*{min-width:0}
+#schoolView #findChat27{margin:8px auto;width:calc(100% - 24px);display:block;min-height:44px;padding:8px 12px;background:var(--paper27);color:var(--text27);border:1px solid var(--edge27)}
+#schoolView #feed [hidden]{display:none!important}
+#schoolView .who27{display:inline-grid;place-items:center;background:var(--mint27);color:var(--accent27);width:28px;height:28px;border-radius:50%}
+#feed blockquote[role=button],.composer summary{cursor:pointer}
+#feed .jump27{outline:3px solid #dc9c29}
+#schoolView input,#schoolView select,#schoolView textarea{min-width:0;max-width:100%}
+@media(max-width:760px){
+ #publicHome #mount>.grid{grid-template-columns:minmax(0,1fr)}
+ #publicHome #mount>.grid>#passLogin{border-inline-start:none;border-top:1px solid var(--edge27)}
+ #publicHome #mount>.grid>.card{padding:16px}
+ #publicHome #mount .welcome h2,#publicHome #mount .welcome p:first-of-type{display:none}
+ #publicHome #mount #google{margin:0}
+ #publicHome #cover .hero{padding:14px;margin-bottom:12px}
+ #publicHome #cover .hero svg{max-height:76px}
+ #schoolView :is(input,select,textarea){font-size:16px}
+ #academy:has(#track22) #brandBar{position:static}
+ #schoolView #track22+.row{position:sticky;top:0;background:var(--paper27);z-index:3;padding:8px 12px;border-radius:14px;box-shadow:0 3px 12px #082f4512}
+ #schoolView .examNav27{position:sticky;bottom:0;z-index:3;padding:8px 6px max(8px,env(safe-area-inset-bottom));box-shadow:0 -5px 14px #082f4510}
+ #schoolView .examNav27 button{padding:8px 6px;font-size:14px}
+ #schoolView #track22 small{flex:1 0 100%}
+ #schoolView #track22 button{flex:1}
+ #academy:has(#chatBody:focus) #quickNav{display:none}
+ #schoolView .talk .writeLine textarea{font-size:16px}
+ #schoolView .talk .bubbleActions button{min-height:44px}
+ #schoolView .card:has(#bkCourse) .flex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #schoolView .card:has(#bkCourse) .flex button{min-width:0;margin:0;padding:10px 4px}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes enter27{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:none}}
+ #schoolView>:is(.stack,.talk,.azHead,.qt24),dialog.map27[open]{animation:enter27 .18s ease-out}
+ #answers button,#navBtns button{transition:background .14s,border-color .14s}
+}
