@@ -371,3 +371,25 @@ html.night #academy #schoolView .quick32 button,html.night #publicHome #themeSwi
  #compare32 b{font-size:16px}
 }
 @media(max-width:390px){#schoolView .quick32{grid-template-columns:1fr}}
+
+#study30 #manual33[hidden],#study30 #quizPanel33[hidden],#study30 #resume33[hidden],#advisor33{display:none!important}
+#study30 .notes33{display:flex;align-items:center;gap:9px;font-size:14px}
+#study30 .notes33 input{width:20px;height:20px;flex:none;margin:0}
+#study30 #quizPanel33{padding:16px 0}
+#study30 #quizErr33:not(:empty){background:var(--amber27);color:var(--brown27);padding:10px;border-radius:12px}
+#study30 #timer30,#study30 #save30,#study30 #start33{min-height:54px;font-size:17px}
+#study30 #watch30{font-variant-numeric:tabular-nums;direction:ltr}
+@media print{
+ body:has(>#advisor33)>:not(#advisor33){display:none!important}
+ html:has(#advisor33),html body:has(>#advisor33){background:#fff!important;color:#142c4c!important;color-scheme:light;overflow:visible!important;display:block!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important}
+ body>#advisor33{display:block!important;font:11pt/1.85 ArshaFa,Tahoma,sans-serif;color:#142c4c!important}
+ #advisor33 header{display:block;position:static;background:white!important;padding:0 0 8pt;border-bottom:2pt solid #1668b2}
+ #advisor33 h1{font-size:18pt;margin:4pt 0}
+ #advisor33 p{font-size:10pt;margin:6pt 0}
+ #advisor33 table{border-collapse:collapse;width:100%;font-size:9pt;overflow-wrap:anywhere}
+ #advisor33 thead{display:table-header-group}
+ #advisor33 tr{break-inside:avoid}
+ #advisor33 td,#advisor33 th{border:1px solid #a6bccf;padding:5pt;text-align:right;white-space:pre-wrap;max-width:145pt}
+ #advisor33 th{color:#07529a}
+ #advisor33 td[dir=ltr]{white-space:nowrap}
+}

@@ -474,6 +474,7 @@ function report(autoPdf=false){
  const I=S.list.map((_,i)=>i).filter(i=>S.list[i][0]===k),topic=i=>S.list[i][1],hs=new Set(I.map(topic));
  return plot(courses[k.split('-')[0]]+' · '+mod(k)+' · '+catalog[k][0],I)+'<details><summary>جزئیات '+fa(hs.size)+' مبحث از '+fa(topics(k))+'</summary>'+[...hs].map(h=>plot(h,I.filter(i=>topic(i)===h))).join('')+'</details>'
  }).join('')+'</section>';
+ if(S.study33&&schoolInfo?.role==='founder')$('new').insertAdjacentHTML('beforebegin','<button data-route="study30" class="action">بازگشت به دفتر مطالعه</button>')
  const attemptId=S.id,download=$('pdf23')
  download.onclick=()=>download23(attemptId,download)
  if(autoPdf===true)void download23(attemptId,download,true)
@@ -1740,6 +1741,21 @@ function compare32(current,prior,scope){
  cell('مجموع تست‌ها',fa(current.tests),delta(current.tests-(prior?.tests||0),'تست'))+
  cell(scope==='auto'?'میانگین تمرین در روز فعال':'میانگین مطالعه در روز فعال',fa(mean)+' دقیقه',delta(mean-Math.round((prior?.[time]||0)/(prior?.active||1)/60),'دقیقه'))+'</div>'
 }
+function advisor33(list,name,range,notes){
+ const sum=(xs,k)=>xs.reduce((n,x)=>n+Number(x[k]||0),0)
+ const manual=list.filter(x=>x.activity!=='auto'),online=list.filter(x=>x.activity==='auto')
+ const rows=list.map(x=>'<tr><td>'+esc(day30(x.studied))+'</td><td>'+esc(x.lesson)+(x.part?'<br>'+esc(x.part):'')+'</td><td>'+esc(activities30[x.activity])+'</td><td dir="ltr">'+duration30(x.secs)+'</td><td>'+fa(x.tests)+(x.activity==='auto'?' از '+fa(x.total):'')+'</td><td>'+(x.activity==='auto'?esc(x.note||'—'):'—')+'</td>'+(notes?'<td>'+esc(x.activity==='auto'?'':x.note||'')+'</td>':'')+'</tr>').join('')
+ return '<header><b>آرشا · گزارش مطالعه و تست</b><h1>'+esc(name)+'</h1><p>'+esc(range)+'</p></header><p>روزهای فعال · '+fa(new Set(list.map(x=>x.studied)).size)+'　 |　 زمان مطالعه و فعالیت · <bdi>'+duration30(sum(manual,'secs'))+'</bdi>　 |　 زمان تمرین سایت · <bdi>'+duration30(sum(online,'secs'))+'</bdi></p><p>تست خارج سایت · '+fa(sum(manual,'tests'))+'　 |　 پاسخ در آرشا · '+fa(sum(online,'tests'))+'　 |　 مجموع تست‌ها · '+fa(sum(list,'tests'))+'</p><table><thead><tr><th>تاریخ</th><th>درس و مبحث</th><th>فعالیت</th><th>زمان</th><th>تست زده</th><th>درصد</th>'+(notes?'<th>یادداشت</th>':'')+'</tr></thead><tbody>'+rows+'</tbody></table><p>تاریخ‌ها به وقت تهران هستند. زمان تمرین سایت از شروع تا تحویل است و وقفه‌ها را هم شامل می‌شود.</p>'
+}
+function printAdvisor33(html){
+ $('advisor33')?.remove()
+ const sheet=document.createElement('section')
+ sheet.id='advisor33';sheet.dir='rtl';sheet.innerHTML=html
+ document.body.append(sheet)
+ const clean=()=>{sheet.remove();window.removeEventListener('afterprint',clean)}
+ window.addEventListener('afterprint',clean)
+ try{window.print()}catch(e){clean();throw e}
+}
 async function studyRoom30(){
  const version=reset('در حال دریافت سوابق…'),data=await plus('study30',{cmd:'list'})
  if(ver!==version||!founder)return
@@ -1749,7 +1765,7 @@ async function studyRoom30(){
  const lessons=[...new Set(collect30(data).map(x=>x.lesson))].sort((a,b)=>a.localeCompare(b,'fa'))
  v.innerHTML=`<div id="study30" class="stack">
  <section class="card" id="desk30"></section>
- <section class="card stack"><div class="between"><h2>دفتر فعالیت من</h2>${button('export30','خروجی اکسل')}</div>
+ <section class="card stack"><div class="between"><h2>دفتر فعالیت من</h2><div class="actions30">${button('advisorBtn33','گزارش مشاور · چاپ یا PDF',true)}${button('export30','خروجی اکسل')}</div></div><label class="notes33"><input type="checkbox" id="include33"> درج یادداشت‌های شخصی در گزارش مشاور و اکسل</label>
  <div class="pair30"><label>بازهٔ گزارش<select id="range30">${opt(1,'امروز')+opt(7,'۷ روز اخیر')+opt(30,'۳۰ روز اخیر')+opt(0,'همهٔ سوابق')}</select></label>
  <label>نوع فعالیت<select id="filter30">${opt('','همهٔ فعالیت‌ها')+Object.entries(activities30).map(a=>opt(...a)).join('')}</select></label></div>
  <label>درس گزارش<select id="lessonFilter32">${opt('','همهٔ درس‌ها')+lessons.map((l,i)=>opt(i,l)).join('')}</select></label>
@@ -1786,7 +1802,7 @@ async function studyRoom30(){
   for(const x of manual)by.set(x.lesson,(by.get(x.lesson)||0)+x.secs)
   const max=Math.max(1,...by.values())
   $('bars30').innerHTML=[...by].sort((a,b)=>b[1]-a[1]).map(([k,t])=>'<div class="bar30"><span>'+esc(k)+'</span><bdi>'+duration30(t)+'</bdi><progress max="'+max+'" value="'+t+'"></progress></div>').join('')
-  $('export30').disabled=!list.length
+  $('advisorBtn33').disabled=$('export30').disabled=!list.length
   $('rows30').innerHTML=list.map((x,i)=>`<article><div class="between"><b>${esc(x.lesson)} · ${esc(x.part)}</b><small>${day30(x.studied)}</small></div><div class="between"><span>${activities30[x.activity]} · <bdi>${duration30(x.secs)}</bdi> · ${fa(x.tests)} تست</span>${x.id?button('change30'+i,'ویرایش'):''}</div><p>${esc(x.note)}</p></article>`).join('')||empty22('در این بازه فعالیتی ثبت نشده.')
   list.forEach((x,i)=>{if(x.id)click('change30'+i,async()=>{
    if(busy30||!await ask26('فرم بالا برای ویرایش این فعالیت باز شود؟ تغییرات ثبت‌نشدهٔ فرم کنار می‌روند.'))return
@@ -1795,64 +1811,110 @@ async function studyRoom30(){
  }
  $('range30').value=days
  $('range30').onchange=$('lessonFilter32').onchange=$('filter30').onchange=()=>{days=value('range30');scope=value('filter30');drawHistory()}
- click('export30',()=>excel22([['تاریخ شمسی','تاریخ میلادی','درس','پودمان یا مبحث','فعالیت','مدت (ثانیه)','مدت','تعداد تست پاسخ‌داده','یادداشت یا درصد'],...history().map(x=>[day30(x.studied),x.studied,x.lesson,x.part,activities30[x.activity],x.secs,duration30(x.secs),x.tests,x.note])],'Arsha-Study'))
+ click('advisorBtn33',()=>{
+  if(!founder||!profileUser.admin||version!==ver)return
+  const range=['range30','filter30','lessonFilter32'].map(id=>$(id).selectedOptions[0].textContent).join(' · ')
+  const label=range+' · '+(days==='0'?'تا '+day30(today()):day30(recent(+days-1))+' تا '+day30(today()))
+  printAdvisor33(advisor33(history(),profileUser.alias,label,$('include33').checked))
+ })
+ click('export30',()=>excel22([['تاریخ شمسی','تاریخ میلادی','درس','پودمان یا مبحث','فعالیت','مدت (ثانیه)','مدت','تعداد تست پاسخ‌داده','یادداشت یا درصد'],...history().map(x=>[day30(x.studied),x.studied,x.lesson,x.part,activities30[x.activity],x.secs,duration30(x.secs),x.tests,x.activity==='auto'||$('include33').checked?x.note:''])],'Arsha-Study'))
+ function setupQuiz33(){
+  const key=Object.keys(courses).find(k=>courses[k]===value('lesson30'))
+  const lesson=$('quizCourse33'),part=$('quizPart33'),amount=$('quizN33')
+  lesson.innerHTML=Object.keys(courses).map(k=>opt(k,courses[k])).join('')
+  lesson.value=key||'paye'
+  function limit(){
+   const cap=Math.min(40,catalog[part.value]?.[1]||0)
+   amount.max=cap;amount.value=Math.min(+amount.value||10,cap)
+   $('cap33').textContent='حداکثر '+fa(cap)+' سؤال'
+  }
+  function fill(){
+   const mods=ids.filter(k=>k.startsWith(lesson.value+'-'))
+   part.innerHTML=mods.map(k=>opt(k,mod(k)+' · '+catalog[k][0])).join('')
+   const chosen=mods.find(k=>mod(k)===value('part30'))
+   if(chosen)part.value=chosen
+   limit()
+  }
+  lesson.onchange=fill;part.onchange=limit;fill()
+  $('back33').onclick=()=>{$('quizPanel33').hidden=true;$('manual33').hidden=false;$('kind30').value='study';$('kind30').focus()}
+  if(S?.study33&&!S.done){
+   $('resume33').hidden=false
+   $('resume33').onclick=()=>{if(version===ver&&!busy){clearInterval(timer);openPlay(false)}}
+  }
+  $('start33').onclick=async()=>{
+   const n=Number(clean30(amount.value)),mk=part.value,mode=value('quizMode33'),err=$('quizErr33')
+   if(busy||busy30||version!==ver)return
+   if(!Number.isInteger(n)||n<1||n>Number(amount.max)||!ids.includes(mk)){err.textContent='تعداد تست را در محدودهٔ مجاز وارد کن.';amount.focus();return}
+   if(S&&!S.done&&!await ask26('تمرین ناتمام فعلی با تمرین جدید جایگزین شود؟'))return
+   if(busy||version!==ver)return
+   busy=true;err.textContent='در حال دریافت سؤال‌ها…'
+   const controls=[...$('quizPanel33').querySelectorAll('button,select,input')]
+   controls.forEach(b=>b.disabled=true)
+   try{
+    if(S&&!S.done&&S.pending!==undefined)await commitChoice()
+    if(version!==ver)return
+    const opts={selection:'random',mods:[mk],mode,n,minutes:0,neg:mode==='exam',name:profileUser.alias}
+    const result=await api({op:'start',...opts})
+    S={...result,...opts,study33:true,course:mk.split('-')[0],i:0,flags:{},deadline:0}
+    save()
+    if(version===ver){clearInterval(timer);openPlay(false)}
+   }catch(e){err.textContent=e.message||'شروع تمرین ممکن نشد.'}
+   finally{busy=false;controls.forEach(b=>b.disabled=false)}
+  }
+ }
  function desk(existing){
   clearInterval(timer)
-  const row=existing||{id:crypto.randomUUID(),rev:0,studied:today(),lesson:courses.paye,part:'',note:'',activity:'study',tests:0,secs:0,goal:1500}
+  const row=existing||{id:crypto.randomUUID(),rev:0,studied:today(),lesson:courses.paye,part:'',note:'',activity:'study',tests:0,secs:0,goal:0}
   const activeRow=!!existing&&!row.done,run=!!row.since
   const dates=Array.from({length:366},(_,i)=>recent(i));if(!dates.includes(row.studied))dates.push(row.studied)
-  $('desk30').innerHTML=`<div class="clock30"><div><small>خصوصی · فقط فاندر</small><h2>${row.done?'ویرایش فعالیت':activeRow?'جلسهٔ مطالعه':'اتاق مطالعهٔ من'}</h2><span id="state30"></span></div><bdi id="watch30"></bdi><progress id="pace30"></progress></div>
+  $('desk30').innerHTML=`<div class="clock30"><div><small>خصوصی · فقط فاندر</small><h2>${row.done?'ویرایش فعالیت':activeRow?'جلسهٔ مطالعه':'اتاق مطالعهٔ من'}</h2><span id="state30"></span></div><bdi id="watch30"></bdi></div><div id="manual33">
   <div class="pair30"><label>درس<input id="lesson30" list="subjects30" maxlength="100" autocomplete="off"><datalist id="subjects30">${Object.values(courses).map(x=>opt(x,x)).join('')}</datalist></label>
   <label>پودمان یا مبحث<input id="part30" list="parts30" placeholder="اختیاری" maxlength="80"><datalist id="parts30"></datalist></label>
-  <label>نوع فعالیت<select id="kind30">${Object.entries(activities30).filter(([k])=>k!=='auto').map(a=>opt(...a)).join('')}</select></label>
-  <label>تاریخ شمسی · تهران<select id="day30">${dates.map((d,i)=>opt(d,(i===0?'امروز · ':'')+day30(d))).join('')}</select></label>
+  <label>نوع فعالیت<select id="kind30">${opt('study','مطالعه')+(!existing?opt('inside33','تست در آرشا'):'')+opt('test','تست خارج از سایت')+opt('review','مرور')+opt('video','فیلم آموزشی')}</select></label>
+  <label>تاریخ شمسی · تهران<select id="day30" ${row.done?'':'disabled'}>${dates.map((d,i)=>opt(d,(i===0?'امروز · ':'')+day30(d))).join('')}</select></label>
   <label>تست خارج از سایت<input id="tests30" inputmode="numeric" maxlength="4"></label>
-  <label>مدت به دقیقه<input id="mins30" inputmode="numeric" maxlength="4" ${run?'readonly':''}></label>
+  ${row.done?'<label>اصلاح مدت به دقیقه<input id="mins30" inputmode="numeric" maxlength="4"></label>':''}
   </div><label>یادداشت<textarea rows="2" id="note30" maxlength="700" placeholder="امروز چی خوندی؟"></textarea></label>
-  ${row.done?'':'<label>تایمر<select id="goal30" '+(activeRow?'disabled':'')+'>'+opt(1500,'پومودورو · ۲۵ دقیقه')+opt(2700,'۴۵ دقیقه')+opt(3600,'یک ساعت')+opt(0,'کرنومتر آزاد')+'</select></label>'}
-  <div class="actions30">${row.done?button('cancel30','انصراف'):button('timer30',run?'مکث':activeRow?'ادامه':'شروع تایمر',true)}${activeRow?button('draft30','ذخیرهٔ موقت'):''}${button('save30',row.done?'ذخیرهٔ تغییرات':activeRow?'پایان و ثبت':'ثبت دستی',!!row.done)}</div>
-  <small id="help30">برای ثبت دستی، زمان یا تعداد تست را وارد کن. شروع تایمر از صفر است. زمان در خروج از صفحه ادامه دارد. برای حفظ تغییرات قبل از خروج، ذخیره کن.</small><p id="error30" role="alert"></p>`
+  <div class="actions30">${row.done?button('cancel30','انصراف'):button('timer30',run?'مکث':activeRow?'ادامه':'شروع',!activeRow)}${activeRow?button('draft30','ذخیرهٔ موقت'):''}${existing?button('save30',row.done?'ذخیرهٔ تغییرات':'پایان و ذخیره',true):button('openQuiz33','تست در آرشا')}</div>
+  <small id="help30">${row.done?'':activeRow?'تا زمان مکث یا پایان، زمان ثبت می‌شود؛ حتی با بستن صفحه. سقف هر جلسه ۲۴ ساعت است.':'شروع را بزن. بعد از مطالعه، پایان و ذخیره را بزن. برای تست داخل سایت از «تست در آرشا» استفاده کن.'}</small><p id="error30" role="alert"></p></div>
+  ${existing?'':`<div id="quizPanel33" hidden><h3>تست در آرشا</h3><div class="pair30">
+  <label>درس<select id="quizCourse33"></select></label><label>پودمان<select id="quizPart33"></select></label>
+  <label>تعداد تست<input id="quizN33" inputmode="numeric" value="10"><small id="cap33"></small></label>
+  <label>روش تمرین<select id="quizMode33"><option value="learn">آموزشی · بررسی هر پاسخ</option><option value="exam">آزمونی · با نمرهٔ منفی</option></select></label></div>
+  <p>سؤال‌ها تصادفی‌اند. زمان از شروع تمرین تا تحویل محاسبه می‌شود. تعداد پاسخ‌ها، زمان و درصد پس از تحویل به دفترت اضافه می‌شوند.</p>
+  <div class="actions30">${button('start33','شروع تست',true)}<button id="resume33" hidden>ادامهٔ تمرین ناتمام</button>${button('back33','بازگشت به مطالعه')}</div><p id="quizErr33" role="alert"></p></div>`}`
   if(!existing){
-   const last=data.logs.find(x=>x.done&&ids.some(k=>courses[k.split('-')[0]]===x.lesson&&x.part===mod(k)))
-   const mk=last&&ids.find(k=>courses[k.split('-')[0]]===last.lesson&&last.part===mod(k))
-   if(mk){
-    $('desk30').insertAdjacentHTML('beforeend',button('studyQuiz30','تمرین از آخرین مطالعه · '+last.lesson+' · '+last.part))
-    click('studyQuiz30',async()=>{if(!await ask26('به تنظیمات تمرین برویم؟ تغییرات ثبت‌نشدهٔ فرم کنار می‌روند.'))return
-     if(ver!==version)return
-     await route('practice');$('course').value=mk.split('-')[0];modules()
-     for(const input of $('mods').querySelectorAll('input'))input.checked=input.value===mk
-     $('amount').value=Math.min(10,catalog[mk][1]);preview()
-    })
+   const open=()=>{
+    $('manual33').hidden=true;$('quizPanel33').hidden=false
+    setupQuiz33();$('quizCourse33').focus()
    }
+   $('openQuiz33').onclick=open
+   $('kind30').onchange=()=>{if(value('kind30')==='inside33')open()}
   }
-  const field={lesson30:row.lesson,part30:row.part,tests30:row.tests,day30:row.studied,kind30:row.activity,note30:row.note,mins30:Math.floor(row.secs/60),goal30:row.goal}
+  const field={lesson30:row.lesson,part30:row.part,tests30:row.tests,day30:row.studied,kind30:row.activity,note30:row.note,mins30:Math.floor(row.secs/60)}
   for(let [k,x] of Object.entries(field))if($(k))$(k).value=x
   const fill=()=>{$('parts30').innerHTML=ids.filter(k=>courses[k.split('-')[0]]===value('lesson30')).map(k=>opt(mod(k),catalog[k][0])).join('')}
   $('lesson30').oninput=fill;fill()
-  const minutes=()=>clean30(value('mins30'))
+  const minutes=()=>row.done?clean30(value('mins30')):String(field.mins30)
   const secs=()=>minutes()===String(field.mins30)?row.secs:Number(minutes())*60
   function tick(){
    if(version!==ver)return
-   const t=run?elapsed30(row,now()):Math.min(86400,Math.max(0,secs()||0)),goal=row.done?0:+value('goal30')
-   if(run)$('mins30').value=Math.floor(t/60)
-   $('watch30').textContent=duration30(run&&goal?goal-t:t)
-   $('pace30').hidden=!goal;$('pace30').max=goal||1;$('pace30').value=t
-   $('state30').textContent=run?(goal&&t>=goal?'وقت استراحت · جلسه را ثبت کن':goal?'زمان باقیمانده':'زمان سپری‌شده'):activeRow?'تایمر متوقف است':'مدت فعالیت'
-   if(!busy30&&!row.done)$('timer30').disabled=activeRow&&!!(!run&&goal&&t>=goal)
+   const t=run?elapsed30(row,now()):Math.min(86400,Math.max(0,secs()||0))
+   $('watch30').textContent=duration30(t)
+   $('state30').textContent=run?(t>=86400?'سقف ۲۴ ساعت · جلسه را ثبت کن':'زمان سپری‌شده'):activeRow?'زمان‌سنج متوقف است':row.done?'مدت ثبت‌شده':'آمادهٔ شروع'
   }
-  for(const id of ['goal30','mins30','day30'])if($(id))$(id).oninput=tick
+  if(row.done)$('mins30').oninput=tick
   tick();if(run)timer=setInterval(tick,1000)
   async function send(cmd){
    if(busy30)return
-   const err=$('error30'),tests=clean30(value('tests30'))||'0',goal=row.done?row.goal:+value('goal30')
-   if(cmd==='start'&&(value('day30')!==today()||secs()>0)){err.textContent='برای شروع تایمر تاریخ امروز و مدت صفر را انتخاب کن.';return}
+   const err=$('error30'),tests=clean30(value('tests30'))||'0',goal=row.goal
    if(!value('lesson30')){err.textContent='نام درس را وارد کن.';$('lesson30').focus();return}
    if(!/^\d+$/.test(tests)||+tests>5000){err.textContent='تعداد تست باید از صفر تا ۵۰۰۰ باشد.';return}
    if(!run&&(!/^\d*$/.test(minutes())||secs()>86400)){err.textContent='مدت باید بین صفر و ۱۴۴۰ دقیقه باشد.';return}
    if(cmd==='save'&&row.done&&!await ask26('تغییرات این فعالیت ذخیره شوند؟'))return
    if(version!==ver||busy30)return
    if(cmd==='save'&&!+tests&&!(run?elapsed30(row,now()):secs())){err.textContent='زمان یا تعداد تست را وارد کن.';return}
-   const payload={cmd,id:row.id,rev:row.rev,lesson:value('lesson30'),part:value('part30'),activity:value('kind30'),studied:value('day30'),secs:secs(),goal,note:value('note30'),tests:+tests}
+   const payload={cmd,id:row.id,rev:row.rev,lesson:value('lesson30'),part:value('part30'),activity:value('kind30'),studied:cmd==='start'?today():value('day30'),secs:secs(),goal,note:value('note30'),tests:+tests}
    busy30=true;err.textContent='در حال ثبت…'
    const inputs=[...$('desk30').querySelectorAll('button,input,textarea,select')].filter(e=>!e.disabled)
    inputs.forEach(e=>e.disabled=true)
@@ -1871,7 +1933,7 @@ async function studyRoom30(){
    }catch(e){if(version===ver){inputs.forEach(e=>e.disabled=false);err.textContent=e.message+' اگر پاسخ سرور نرسید، پیش از ثبت دوباره دفتر را باز کن.'}}
    finally{busy30=false}
   }
-  $('save30').onclick=()=>send('save')
+  if(existing)$('save30').onclick=()=>send('save')
   if(row.done)$('cancel30').onclick=()=>desk(current)
   else $('timer30').onclick=()=>send(run?'pause':activeRow?'resume':'start')
   if(activeRow)$('draft30').onclick=()=>send('draft')
