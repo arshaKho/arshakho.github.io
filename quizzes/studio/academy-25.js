@@ -229,11 +229,13 @@ function enter(){
  modules();home()
 }
 const save=()=>write('active',S),count=()=>S.a.filter(Boolean).length;
-function showPage(id){$('schoolBox').hidden=true;$('workTitle').textContent=({setup:'تمرین شخصی',play:'آزمون',reports:'کارنامه'})[id];for(let k of ['setup','play','reports'])$(k).hidden=k!==id;window.scrollTo(0,0)}
+function showPage(id){if(id!=='play')endFocus28();$('schoolBox').hidden=true;if($('trail28')){$('trail28').hidden=false;$('trail28').textContent='پیشخوان ‹ تمرین شخصی'+(id==='play'?' ‹ آزمون':id==='reports'?' ‹ کارنامه':'')}
+ $('workTitle').textContent=({setup:'تمرین شخصی',play:'آزمون',reports:'کارنامه'})[id];for(let k of ['setup','play','reports'])$(k).hidden=k!==id;window.scrollTo(0,0)}
 $('course').innerHTML=Object.entries(courses).map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('');
 $('stat').textContent=fa(ids.reduce((s,k)=>s+catalog[k][1],0))+' تست • '+fa(ids.length)+' پودمان • ۵ درس';
 
 function modules(){
+ course28()
  $('mods').innerHTML=ids.filter(k=>k.startsWith($('course').value+'-')).map((k,i)=>'<label class="module"><input type="checkbox" value="'+k+'" '+(i<2?'checked':'')+'><div><b>'+mod(k)+' · '+esc(catalog[k][0])+'</b><span>'+fa(topics(k))+' مبحث　·　'+fa(catalog[k][1])+' تست</span></div><strong id="'+k+'"></strong></label>').join('');
  preview()
 }
@@ -332,12 +334,13 @@ function go(i){if(i===S.i||!view.includes(i))return;return moveAfterSave(()=>{S.
 async function draw(known){
  const token=++seq,i=S.i,[k,j]=S.list[i],ix=view.indexOf(i),el=$('sheet');
  save();grid();$('num').textContent='سؤال '+fa(i+1)+' از '+fa(S.list.length);
- if(!known)el.textContent='در حال دریافت سؤال…';
+ if(!known)el.innerHTML='<div class="sk22" role="status" aria-label="در حال دریافت سؤال"><i></i><i></i><i></i></div>';
  try{
  const x=known||await api({op:'get',id:S.id,i});if(token!==seq)return;
  if(x.a||review||x.expired)delete S.pending;S.a[i]=S.pending??x.value;save();grid();if(x.expired){busy=false;return finish(true)}
  spentFrom=Date.now();const a=S.a[i],show=review||S.mode==='learn'&&!!x.a;
  el.innerHTML='<div class="row wrap"><span>'+mod(k)+' · '+esc(x.src)+' · سؤال '+esc(x.num)+'</span><button id="flag" class="flag">'+(S.flags[i]?'★ نشان‌دار':'☆ نشان کردن')+'</button></div>'+prompt24(x)+'<div class="answers'+(typed24(x)?' choices24':'')+'">'+[1,2,3,4].map(v=>'<button class="'+(show?v===x.a?'good':v===a?'bad':'':v===a?'on':'')+'" '+(show?'disabled':'')+'>'+(show&&v===x.a?'✓ ':v===a?'● ':'')+esc(choice24(x,v))+'</button>').join('')+'</div><div class="row"><button id="prev" '+(!ix?'disabled':'')+'>قبلی</button>'+(show?'':'<button id="clear" class="link">پاک کردن</button>')+'<button class="main" id="next">'+(ix===view.length-1?(review?'کارنامه':'پایان آزمون'):'بعدی ←')+'</button></div>'+(!show&&S.mode==='learn'?'<button id="checkChoice" disabled>بررسی پاسخ</button>':'')+(show?'<h2 class="'+(a===x.a?'good':'bad')+'">'+(a===x.a?'درست':a?'غلط':'سفید')+' · پاسخ '+fa(x.a)+'</h2><small>'+esc(x.h)+'</small>'+explain(x)+(x.sol&&x.literalQuote?.trim()&&x.analysis?.length===4?'<details><summary>پاسخنامهٔ منبع</summary>'+photo(x.sol)+'</details>':'')+(x.b&&x.literalQuote?.trim()&&x.analysis?.length===4?'<details id="ref"><summary>مرور کتاب · صفحهٔ '+fa(x.b)+'</summary><p>'+esc(x.literalQuote)+'</p><div></div></details>':''):'');
+ if(!review){examTools28(el.querySelector('.row'));el.dataset.start28=performance.now()}
  if($('ref'))$('ref').ontoggle=async function(){if(!this.open)return;let box=this.lastChild;try{box.innerHTML=photo((await api({op:'book',id:S.id,i})).img)}catch{box.textContent='صفحه دریافت نشد. دوباره باز کن.'}};
  el.insertAdjacentHTML('beforeend','<button id="flagIssue">گزارش خطای سؤال</button>');$('flagIssue').onclick=()=>fileIssue({attempt:S.id,index:i})
  $('flag').onclick=()=>{S.flags[i]=!S.flags[i];$('flag').textContent=S.flags[i]?'★ نشان‌دار':'☆ نشان کردن';save();grid()};
@@ -365,7 +368,9 @@ $('end').onclick=()=>review?report():finish(false);
 let busy=false;
 function clock(){
  if(!S||$('play').hidden)return;
- if(review){$('time').textContent='مرور';return}
+ if(review){$('time').removeAttribute('data-urgency');$('time').textContent='مرور';return}
+ timeRing28($('time'),S.deadline-Date.now(),S.deadline?S.deadline-S.start:0)
+ elapsed28($('sheet').querySelector('.elapsed28'),Number($('sheet').dataset.start28))
  const t=Math.max(0,Math.floor((S.deadline?S.deadline-Date.now():Date.now()-S.start)/1000));
  $('time').textContent=fa(Math.floor(t/60))+':'+fa(t%60).padStart(2,'۰');
  if(S.deadline&&S.minutes>=5&&t>0&&t<=300)warnTime22(S.id)
@@ -809,19 +814,104 @@ async function plus(op,data={},retry=true){
  if(r.status===401&&retry){refreshing??=renew().finally(()=>refreshing=null);if(await refreshing)return plus(op,data,false)}
  let x=await r.json();if(!r.ok)checkService(x);if(!r.ok)throw Error(({active:'در زمان آزمون فعال نمی‌توان تعمیرات را شروع کرد.',maintenance:'سامانه در حال تعمیر است.',blocked:'دسترسی حساب محدود شده است.',invalid:'اطلاعات واردشده را بررسی کن.',forbidden:'دسترسی مجاز نیست.'})[x.message]||'درخواست انجام نشد. دوباره تلاش کن.');return x
 }
+const scheme28=matchMedia('(prefers-color-scheme: dark)')
+const appearance28=document.createElement('dialog')
+appearance28.id='appearance28'
+appearance28.setAttribute('aria-labelledby','displayTitle28')
+appearance28.innerHTML=`<form method="dialog"><div class="between"><h2 id="displayTitle28">تنظیمات نمایش</h2><button aria-label="بستن" value="close">×</button></div>
+<fieldset><legend>رنگ صفحه</legend><div>
+<label><input type="radio" name="palette" value="light">روشن</label><label><input type="radio" name="palette" value="night">تاریک</label><label><input type="radio" name="palette" value="system">دستگاه</label>
+</div></fieldset>
+<fieldset><legend>اندازهٔ نوشته‌ها</legend><div>
+<label><input type="radio" name="size" value="base">معمولی</label><label><input type="radio" name="size" value="lg">بزرگ</label><label><input type="radio" name="size" value="xl">بزرگ‌تر</label>
+</div></fieldset>
+<p>نمونهٔ سؤال · اولین مرحلهٔ حل مسئله چیست؟</p>
+<button class="action" value="close">انجام شد</button></form>`
+document.body.append(appearance28)
 const theme=()=>{
- const dark=localStorage.getItem('arshaTheme')==='night'
- document.documentElement.classList.toggle('night',dark)
+ const pref=localStorage.getItem('arshaTheme')||'system'
+ const dark=pref==='night'||(pref==='system'&&scheme28.matches)
+ const root=document.documentElement
+ const size=localStorage.getItem('arshaSize28')||'base'
+ root.dataset.type28=size
+ root.classList.toggle('night',dark)
  document.getElementById('auditHost')?.classList.toggle('auditNight',dark)
  const toggle=$('themeSwitch')
- toggle.setAttribute('aria-pressed',String(dark))
- toggle.setAttribute('aria-label','حالت تاریک')
- toggle.textContent=dark?'☀ حالت روشن':'☾ حالت تاریک'
- toggle.title=dark?'تغییر به حالت روشن':'تغییر به حالت تاریک'
+ toggle.setAttribute('aria-haspopup','dialog')
+ toggle.setAttribute('aria-label','تنظیمات نمایش، رنگ و اندازهٔ متن')
+ toggle.textContent=(dark?'☾':'☀')+' نمایش'
+ toggle.title='تنظیم رنگ و اندازهٔ متن'
+ for(const r of appearance28.querySelectorAll('input'))r.checked=r.value===(r.name==='palette'?pref:size)
 }
 theme()
-window.addEventListener('storage',e=>{if(e.key==='arshaTheme'||e.key===null)theme()})
-$('themeSwitch').onclick=()=>{localStorage.setItem('arshaTheme',document.documentElement.classList.contains('night')?'light':'night');theme()}
+scheme28.addEventListener('change',theme)
+window.addEventListener('storage',e=>{if(['arshaTheme','arshaSize28',null].includes(e.key))theme()})
+appearance28.onchange=e=>{const el=e.target;localStorage.setItem(el.name==='palette'?'arshaTheme':'arshaSize28',el.value);theme()}
+$('themeSwitch').onclick=()=>{theme();appearance28.showModal()}
+function placeSwitch28(){
+ const toggle=$('themeSwitch')
+ if($('academy').hidden)$('publicHome').firstElementChild.append(toggle)
+ else $('brandBar').insertBefore(toggle,$('today'))
+}
+placeSwitch28()
+new MutationObserver(placeSwitch28).observe($('academy'),{attributes:true,attributeFilter:['hidden']})
+function timeRing28(el,ms,total){
+ const ratio=total>0?Math.max(0,Math.min(1,ms/total)):1
+ el.style.setProperty('--sweep28',(ratio*360)+'deg')
+ el.dataset.urgency=total>0&&ms<60000?'end':total>=300000&&ms<=300000?'soon':'normal'
+}
+function course28(){
+ const key=$('course').value
+ const badge=$('courseBadge28')
+ if(!badge)return
+ badge.dataset.subject=key
+ const paths28={paye:'M3 5h18v12H3zM8 21h8M12 17v4',takhasosi:'M9 3h6v6H9zM3 16h6v5H3zM15 16h6v5h-6zM12 9v4M6 16v-3h12v3',tolid:'M3 4h18v16H3zM10 8l6 4-6 4z',tejarat:'M4 8h16l1 13H3zM8 10V6a4 4 0 0 1 8 0v4',tosee:'M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16'}
+ badge.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="'+(paths28[key]||paths28.paye)+'"/></svg>'
+}
+course28()
+// Exam controls operate on the current page only.
+function examTools28(host){
+ const node=document.createElement('div')
+ node.className='study28'
+ node.innerHTML='<span class="elapsed28"></span><button type="button" class="focus28">تمرکز</button><details><summary>میانبرها</summary><small>۱ تا ۴ انتخاب گزینه · پیکان چپ بعدی · پیکان راست قبلی · ستاره نشان‌گذاری</small></details>'
+ host.append(node)
+ const focus=node.querySelector('button')
+ const refresh=()=>{focus.textContent=document.documentElement.classList.contains('reading28')?'خروج از تمرکز':'تمرکز';focus.setAttribute('aria-pressed',String(document.documentElement.classList.contains('reading28')))}
+ focus.onclick=async()=>{
+  if(document.documentElement.classList.contains('reading28')){endFocus28();return}
+  document.documentElement.classList.add('reading28')
+  refresh()
+  if(document.fullscreenEnabled&&!document.fullscreenElement)try{await document.documentElement.requestFullscreen()}catch{}
+ }
+ refresh()
+}
+function endFocus28(){
+ const root=document.documentElement
+ if(!root.classList.contains('reading28'))return
+ root.classList.remove('reading28')
+ if(document.fullscreenElement===root)document.exitFullscreen().catch(()=>{})
+ document.querySelectorAll('.focus28').forEach(b=>{b.textContent='تمرکز';b.setAttribute('aria-pressed','false')})
+}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)endFocus28()})
+document.addEventListener('keydown',ev=>{
+ if(ev.defaultPrevented||ev.repeat||ev.isComposing||ev.altKey||ev.ctrlKey||ev.metaKey||document.querySelector('dialog[open]')||ev.target.closest?.('input,select,textarea,[contenteditable],summary')||$('academy').hidden||$('side').classList.contains('open'))return
+ if(ev.key==='Escape'){endFocus28();return}
+ const practice=!$('play').hidden,live=!!$('track22')&&!$('schoolBox').hidden
+ if(!practice&&!live)return
+ const key=ev.key.replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)&15))
+ let el
+ if(/^[1-4]$/.test(key))el=practice?$('sheet').querySelectorAll('.answers button')[Number(key)-1]:$('a'+key)
+ if(key==='ArrowRight')el=$(practice?'prev':'prevQ')
+ if(key==='ArrowLeft'&&(!practice||view.indexOf(S.i)+1<view.length))el=$(practice?'next':'nextQ')
+ if(key==='*')el=$(practice?'flag':'mark22')
+ if(el&&!el.disabled&&el.getClientRects().length){ev.preventDefault();el.click()}
+})
+function elapsed28(node,start){
+ if(!node)return
+ const sec=Math.floor((performance.now()-start)/1000)
+ node.textContent='این بازدید · '+fa(Math.floor(sec/60))+':'+fa(sec%60).padStart(2,'۰')
+ node.title='زمان سپری‌شده از آخرین بار نمایش این سؤال'
+}
 let spentFrom=0
 async function fileIssue(info){
  let body=await input26('اشتباه سؤال یا دلیل اعتراض را بنویس. حداکثر ۵۰۰ حرف')
@@ -840,7 +930,7 @@ async function initSchool(){schoolInfo=await schoolRPC({op:'me'})}
 const box=$('schoolBox'),v=$('schoolView'),nav=$('schoolNav'),msg=t=>{ $('schoolMsg').textContent=t;if(t)toast22(t,/خطا|نشد|نیست|نداری|نامعتبر|بررسی کن/.test(t)?'warn22':'ok')},roles={founder:'فاندر',manager:'مدیر مدرسه',teacher:'معلم',student:'دانش‌آموز',member:'عضو'}
 let room='',timer,ver=0,teacher,admin,founder,student
 const rpc=(op,p={})=>schoolRPC({op,room,...p}),safe=fn=>async ev=>{let b=ev?.currentTarget;if(b?.tagName==='BUTTON')b.disabled=true;msg('');try{await fn(ev)}catch(e){msg(e.message);window.scrollTo(0,0)}finally{if(b)b.disabled=false}},click=(id,fn)=>$(id).onclick=safe(fn),button=(id,t,primary=false)=>`<button id="${id}" class="${primary?'action':''}">${esc(t)}</button>`,opt=(id,t)=>`<option value="${esc(id).replaceAll('"','&quot;')}">${esc(t)}</option>`,value=id=>$(id).value.trim(),date=t=>new Date(t).toLocaleString('fa-IR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tehran',hourCycle:'h23'}),roomName=s=>s.split(':')[0]+' · '+courses[s.split(':')[1]]
-function reset(html=''){document.querySelector('dialog.map27[open]')?.close();monitor=null;clearInterval(timer);v.innerHTML=html.startsWith('در حال')?'<div class="sk22" role="status" aria-label="در حال دریافت اطلاعات"><i></i><i></i><i></i></div>':html;msg('');window.scrollTo(0,0);return ++ver}
+function reset(html=''){if(monitor&&html)endFocus28();document.querySelector('dialog.map27[open]')?.close();monitor=null;clearInterval(timer);v.innerHTML=html.startsWith('در حال')?'<div class="sk22" role="status" aria-label="در حال دریافت اطلاعات"><i></i><i></i><i></i></div>':html;msg('');window.scrollTo(0,0);return ++ver}
 const paths={home:'M3 10L12 3 21 10V21H15V14H9V21H3Z',users:'M15 21V18Q15 14 9 14T3 18V21M13 7A4 4 0 1 1 5 7A4 4 0 1 1 13 7M17 4Q23 7 17 10M18 14Q22 15 21 21',book:'M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20',exam:'M9 5H5V22H20V5H16M9 3H16V7H9ZM9 12H16M9 17H14',live:'M2 12H7L10 4 14 20 17 12H22',chart:'M4 20V10M10 20V4M16 20V14M22 20V7',chat:'M4 17L3 22 10 19H17Q22 19 22 14V8Q22 3 17 3H7Q2 3 2 8V13Q2 16 4 17M7 9H17M7 13H13',send:'M2 10L22 2 16 22 10 16 18 7 7 13Z',add:'M12 4V20M4 12H20',reset:'M4 10A8.5 8.5 0 1 1 5 17M4 4V10H10',menu:'M3 5H21M3 12H21M3 19H21',teacher:'M1 9L12 3 23 9 12 15ZM5 12V18Q12 23 19 18V12M22 10V17',star:'M6 3H18V22L12 17 6 22Z',arrow:'M20 12H4M10 6L4 12 10 18'}
 const icon=k=>'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 const art=`<svg viewBox="0 0 400 220" fill="none"><defs><linearGradient id="top" x2="1" y2="1"><stop stop-color="#9bf5e2"/><stop offset="1" stop-color="#21bca5"/></linearGradient><linearGradient id="side"><stop stop-color="#224679"/><stop offset="1" stop-color="#132640"/></linearGradient><g id="book"><path d="M92 123L192 90 291 125V149L188 186 92 149Q80 136 92 123" fill="currentColor"/><path d="M188 163L286 129V145L188 180 94 145Q87 137 94 129" fill="#ecf8fb"/><path d="M188 163V180L94 145Q87 137 94 129" fill="#accbda"/><path d="M92 124L192 90 291 125 188 164Z" fill="currentColor"/><path d="M198 165L275 138M198 172L275 145" stroke="#90b5c9"/></g></defs>
@@ -908,6 +998,12 @@ function selectTab(k){
   else el.removeAttribute('aria-current')
  }
  $('workTitle').textContent=pages[k][0]
+ const trail=$('trail28')
+ if(trail){
+  const group=$('navBtns').querySelector('[data-route="'+k+'"]')?.closest('details')?.querySelector('summary')?.textContent
+  trail.hidden=k==='home'
+  trail.innerHTML=action('home','پیشخوان')+(group?' ‹ '+esc(group):'')+' ‹ '+esc(pages[k][0])
+ }
 }
 let monitor=null,newsCache=null,watch
 const dayKey=(t=Date.now())=>new Date(t+12600000).toISOString().slice(0,10)
@@ -1380,6 +1476,7 @@ render()
 }catch(err){if(rev===ver){v.innerHTML='<section class="card"><p>گزارش دریافت نشد. دسترسی فاندر را بررسی کن.</p><button id="retryAudit">تلاش مجدد</button></section>';$('retryAudit').onclick=()=>route('audit')}}
 }
 async function route(k){
+ endFocus28()
  selectTab(k);reset();nav.innerHTML='';window.scrollTo(0,0)
  if(k==='practice'){home();return}
  for(let key of ['setup','reports','play'])$(key).hidden=true
@@ -1433,7 +1530,8 @@ async function overviewPage(k){
  const testsCard='<section class="card"><div class="between title"><h2>'+(k==='report'?'نتایج کلاسی':'وضعیت آزمون')+'</h2>'+action('events','همه','link')+'</div>'+(cards||empty22('هنوز آزمونی برای نمایش نداری.'))+'</section>'
  const quick='<section class="card stack quick"><h2>دسترسی سریع</h2>'+action('report')+(teacher?action('mine'):admin?action('classes'):action('practice'))+(founder?action('invite')+action('moderation'):room?action('chat'):action('profile'))+'</section>'
  const metrics=stats(staff?[['users','دانش‌آموز',fa(data.students)],['book','کلاس',fa(classes.size)],['exam','آزمون کلاسی',fa(tests.length)],['live','در جریان',fa(live.length)]]:[['exam','تمرین‌های ثبت‌شده',fa(personal.length)],['chart','آخرین درصد',personal.length?fa(personal[0].percent)+'٪':'—'],['book','کلاس',fa(classes.size)],['live','در جریان',fa(live.length)]])
- let intro=hero('سلام '+esc(profileUser.alias)+'!',founder?'اعضای مدرسه، کلاس‌ها و دسترسی‌ها را مدیریت کن.':admin?'وضعیت کلاس‌ها و پیشرفت دانش‌آموزها را ببین.':teacher?'برای هر درس کلاس، آزمون اختصاصی بساز.':student?'آزمون‌های کلاسی و تمرین‌های خودت را اینجا ببین.':'برای تمرین شخصی نیازی به عضویت در کلاس نداری.',(admin?action('people'):teacher?action('create'):action('practice'))+action(staff?'live':'report',staff?'نظارت زنده':'کارنامه‌ها','alt'))
+ const hour28=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tehran',hour:'2-digit',hourCycle:'h23'}).format(new Date()))
+ let intro=hero((hour28>=5&&hour28<12?'صبح بخیر، ':hour28>=12&&hour28<17?'ظهر بخیر، ':hour28>=17&&hour28<21?'عصر بخیر، ':'سلام ')+esc(profileUser.alias)+'!',founder?'اعضای مدرسه، کلاس‌ها و دسترسی‌ها را مدیریت کن.':admin?'وضعیت کلاس‌ها و پیشرفت دانش‌آموزها را ببین.':teacher?'برای هر درس کلاس، آزمون اختصاصی بساز.':student?'آزمون‌های کلاسی و تمرین‌های خودت را اینجا ببین.':'برای تمرین شخصی نیازی به عضویت در کلاس نداری.',(admin?action('people'):teacher?action('create'):action('practice'))+action(staff?'live':'report',staff?'نظارت زنده':'کارنامه‌ها','alt'))
  let profile='<div class="card"><h2>'+esc(profileUser.alias)+'</h2><p><bdi>@'+esc(profileUser.handle)+'</bdi> · '+roles[schoolInfo.role]+'</p>'+(schoolInfo.rooms||[]).map(s=>'<span class="tag">'+esc(roomName(s))+'</span> ').join('')+'</div>'
  v.innerHTML='<div class="stack">'+(k==='home'?intro:k==='profile'?profile:'')+metrics+'<div class="grid lower">'+(k==='home'?(staff||student?testsCard:historyCard)+quick:historyCard+(staff||student?testsCard:quick))+'</div></div>'
  if(['home','report'].includes(k)&&(!staff||founder))insight22(k,id).catch(()=>{if(ver===id)msg('گزارش تکمیلی فعلاً در دسترس نیست.')})
@@ -1805,6 +1903,7 @@ async function play(e,index=0,session=null){
  if(!q.img&&q.stem&&Array.isArray(q.choices)&&!q.typed24)q={...q,typed24:true}
  document.querySelector('dialog.map27[open]')?.close()
  const id=reset(),current=()=>ver===id&&vault===owner&&room===group
+ if(done)endFocus28()
  if(!done){
   session.cache.set(index,packet)
   for(const i of session.cache.keys())if(Math.abs(i-index)>1)session.cache.delete(i)
@@ -1818,6 +1917,8 @@ async function play(e,index=0,session=null){
  const flags22=read('flags:'+event,{})
  v.insertAdjacentHTML('afterbegin','<div id="track22"><progress aria-label="پاسخ‌های آزمون" max="'+e.n+'"></progress><small></small>'+button('map27','نقشهٔ سؤال‌ها')+button('mark22',flags22[index]?'★ شک‌دار':'☆ علامت شک')+'</div>')
  v.insertAdjacentHTML('beforeend','<p role="status" id="onlineStatus"></p>')
+ const started28=performance.now()
+ examTools28($('track22').nextElementSibling)
  const ids=answered27(q,event)
  for(const [,x] of pending27(event))session.changes.set(x.index,x.value)
  let selected=Number(session.changes.get(index)??q.value??0)
@@ -1839,7 +1940,10 @@ async function play(e,index=0,session=null){
  click('mark22',()=>{flags22[index]=!flags22[index];$('mark22').textContent=flags22[index]?'★ شک‌دار':'☆ علامت شک';return write('flags:'+event,flags22)})
  click('map27',()=>drawMap27(e,index,ids,flags22,false,jump))
  $('remain').textContent=duration(left-performance.now()+sync)
- let ticks=0;timer=setInterval(()=>{let t=left-performance.now()+sync;if(e&&Date.parse(e.end)-Date.parse(e.start)>=300000&&t>0&&t<=300000)warnTime22(event)
+ let ticks=0;timer=setInterval(()=>{let t=left-performance.now()+sync;
+ timeRing28($('remain'),t,Date.parse(e.end)-Date.parse(e.start))
+ elapsed28(v.querySelector('.elapsed28'),started28)
+ if(e&&Date.parse(e.end)-Date.parse(e.start)>=300000&&t>0&&t<=300000)warnTime22(event)
  if(++ticks%20===0&&!document.hidden){if(ticks%80===0)signal('ping');rpc('events').then(arr=>{let fresh=arr.find(x=>x.id===event);if(fresh&&id===ver){e.end=fresh.end;left=Date.parse(fresh.end)-Date.parse(fresh.now);sync=performance.now()}}).catch(()=>{})}if(ticks%16===0&&navigator.onLine&&pending27(event).length)void syncNow()
  if(t<=0){document.querySelector('dialog.map27[open]')?.close();session.cache.clear();events().catch(()=>msg('آزمون تمام شد.'));return}$('remain').textContent=duration(t)},500)
  for(let k=0;k<=4;k++)$('a'+k).onclick=()=>{
@@ -1950,7 +2054,7 @@ function builder(mine=false,draft=null){
 }
 
 
-function empty22(t){return '<div class="blank22">'+icon('book')+'<p>'+esc(t)+'</p></div>'}
+function empty22(t){return '<div class="blank22">'+icon(/آزمون/.test(t)?'exam':/نشان/.test(t)?'star':/گزارش|نتیجه/.test(t)?'chart':'book')+'<p>'+esc(t)+'</p></div>'}
 const bell22=document.createElement('button');bell22.id='bell22';bell22.dataset.route='bulletin';bell22.setAttribute('aria-label','اعلان‌ها');bell22.innerHTML='<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3ZM10 20q2 3 4 0"/></svg><b></b>';$('brandBar').firstElementChild.append(bell22)
 const fold=document.createElement('button')
 fold.id='fold22';fold.setAttribute('aria-controls','side')
